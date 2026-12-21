@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+@theme {
+  /* Official mKavs Brand Identity Palette (v1.0, September 2026) */
+  --color-prussian: #11122e;
+  --color-prussian-deep: #0b0c20;
+  --color-uni-blue: #24245e;
+  --color-techno-red: #d90d29;
+  --color-techno-red-dark: #b30a21;
+  --color-salmon: #fb3450;
+  --color-bell-gray: #d1d8de;
+  --color-mist: #f3f5f8;
+  --color-paper: #f8f9fb;
+  --color-ink-muted: #50556d;
+  --color-ink-soft: #6f758e;
+  /* Subtle seasonal winter-gold accent (restrained, never overpowering brand red/navy) */
+  --color-winter-gold: #d6b779;
+
+  /* Official Brand Typography */
+  --font-display: "Darker Grotesque", "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #11122e;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  /* Crisp focus rings for accessibility */
+  :focus-visible {
+    outline: 2px solid #d90d29;
+    outline-offset: 2px;
+  }
+}
+
+/* Precision architectural grid texture (ultra subtle, no slop) */
+.bg-arch-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.bg-arch-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(17, 18, 46, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 18, 46, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Tabular numbers for counters & indices */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Thin custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f3f5f8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b7c0c9;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #11122e;
+}
+
+/* Marquee animation for subtle editorial strip */
+@keyframes mkavs-marquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: mkavs-marquee 38s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle drifting winter snow */
+@keyframes mkavs-snowfall {
+  0% {
+    transform: translate3d(0, -12px, 0);
+  }
+
+  50% {
+    transform: translate3d(var(--mkavs-drift, 14px), 52vh, 0);
+  }
+
+  100% {
+    transform: translate3d(0, 108vh, 0);
+  }
+}
+
+.mkavs-flake {
+  animation-name: mkavs-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes mkavs-twinkle {
+  0%, 100% {
+    opacity: 0.96;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.mkavs-twinkle {
+  animation: mkavs-twinkle 3.2s ease-in-out infinite;
+}
+
+/* Disable motion for reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee {
+    animation: none;
+  }
+
+  .mkavs-snow-layer {
+    display: none;
+  }
+
+  .mkavs-twinkle {
+    animation: none;
+  }
+}
