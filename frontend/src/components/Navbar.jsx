@@ -254,7 +254,6 @@ export function Navbar() {
                 { label: 'Work', to: '/work' },
                 { label: 'About', to: '/about' },
                 { label: 'Leadership', to: '/about/leadership' },
-                { label: 'Careers', to: '/careers' },
                 { label: 'Insights', to: '/insights' },
                 { label: 'Contact', to: '/contact' },
               ].map((link) => (

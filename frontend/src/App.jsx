@@ -7,7 +7,6 @@ import SolutionsPage from './pages/SolutionsPage';
 import WorkPage from './pages/WorkPage';
 import CaseStudyPage from './pages/CaseStudyPage';
 import AboutPage from './pages/AboutPage';
-import CareersPage from './pages/CareersPage';
 import InsightsPage from './pages/InsightsPage';
 import InsightDetailPage from './pages/InsightDetailPage';
 import ContactPage from './pages/ContactPage';
@@ -33,14 +32,12 @@ export default function App() {
         <Route path="/work/projects" element={<WorkPage defaultTab="projects" />} />
         <Route path="/work/:slug" element={<CaseStudyPage />} />
 
-        {/* ABOUT (Company, Leadership, Our Approach, Careers) */}
+        {/* ABOUT (Company, Leadership, Our Approach) */}
         <Route path="/about" element={<AboutPage section="company" />} />
         <Route path="/about/company" element={<AboutPage section="company" />} />
         <Route path="/about/leadership" element={<AboutPage section="leadership" />} />
         <Route path="/about/our-approach" element={<AboutPage section="our-approach" />} />
-        <Route path="/about/careers" element={<CareersPage />} />
         <Route path="/leadership" element={<AboutPage section="leadership" />} />
-        <Route path="/careers" element={<CareersPage />} />
 
         {/* INSIGHTS (Articles, Technology, Business, Case Studies) */}
         <Route path="/insights" element={<InsightsPage defaultCategory="All" />} />

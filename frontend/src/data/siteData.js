@@ -1341,55 +1341,6 @@ export const TESTIMONIALS = [
   },
 ];
 
-// Careers (Phase 1 Draft Section 12)
-export const OPEN_ROLES = [
-  {
-    id: 'fe-react',
-    title: 'Frontend Engineer (React & Motion)',
-    department: 'Engineering',
-    type: 'Full-Time • Hybrid / Remote',
-    level: 'Mid-Level',
-    summary: 'Build responsive, accessible web applications and editorial marketing experiences with precision typography and smooth Framer Motion.',
-    requirements: ['Strong React, JavaScript (ES6+), and Tailwind CSS craft', 'Eye for layout alignment, typography, and micro-interactions', 'Clean Git workflow and performance-first mindset'],
-  },
-  {
-    id: 'ui-ux-designer',
-    title: 'UI/UX & Brand Systems Designer',
-    department: 'Design',
-    type: 'Full-Time • Hybrid / Remote',
-    level: 'Mid-Level',
-    summary: 'Translate business problems into clear wireframes, cohesive visual identities, and scalable Figma design systems.',
-    requirements: ['Portfolio demonstrating real digital products & brand systems', 'Strong mastery of typography, contrast, and grid discipline', 'Ability to collaborate closely with frontend engineers'],
-  },
-  {
-    id: 'fs-node',
-    title: 'Full-Stack Developer (Node.js & APIs)',
-    department: 'Engineering',
-    type: 'Full-Time • Hybrid / Remote',
-    level: 'Mid-Level',
-    summary: 'Architect secure REST APIs, client portals, CRM integrations, and database schemas supporting scalable web systems.',
-    requirements: ['Hands-on Node.js, Express, and PostgreSQL / MongoDB', 'Understanding of auth flows, OWASP hygiene, and webhooks', 'Comfort owning features from schema to deployment'],
-  },
-  {
-    id: 'growth-seo',
-    title: 'Technical SEO & Growth Specialist',
-    department: 'Growth',
-    type: 'Part-Time / Full-Time',
-    level: 'Associate / Mid',
-    summary: 'Drive organic visibility, schema markup, content structure, and measurable lead-generation reporting across client sites.',
-    requirements: ['Experience with Search Console, GA4, and Core Web Vitals', 'Strong B2B writing clarity focused on business outcomes', 'Data-literate approach to conversion optimization'],
-  },
-  {
-    id: 'internship-track',
-    title: 'Design & Engineering Internship Cohort',
-    department: 'Internships',
-    type: '3–6 Months • Mentored',
-    level: 'Early Career',
-    summary: 'Work directly alongside our senior directors on real client systems — zero busywork, real code reviews, and direct portfolio credit.',
-    requirements: ['Demonstrated curiosity in React, UI/UX, AI workflows, or growth', 'Strong communication and eagerness to learn fast', 'Consistent attention to detail'],
-  },
-];
-
 export const BUDGET_TIERS = [
   'Tier 0 – Entry Level',
   'Tier 1 – Starter',

@@ -309,17 +309,14 @@ export default function AboutPage({ section = 'company' }) {
         </Container>
       </section>
 
-      {/* Join CTA */}
+      {/* Project CTA */}
       <section className="bg-[#D90D29] py-16 text-white">
         <Container className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
           <h2 className="font-display text-[42px] font-extrabold leading-none sm:text-[54px]">
             Want to build with us?
           </h2>
           <div className="flex flex-wrap gap-4">
-            <Button to="/careers" variant="navy" size="lg" arrow>
-              View Open Roles
-            </Button>
-            <Button to="/contact" variant="outline-light" size="lg">
+            <Button to="/contact/start-a-project" variant="navy" size="lg" arrow>
               Start a Project
             </Button>
           </div>
