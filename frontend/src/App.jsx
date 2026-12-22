@@ -3,58 +3,55 @@ import { Layout } from './components/Layout';
 import HomePage from './pages/HomePage';
 import ServicesPage from './pages/ServicesPage';
 import ServiceDetailPage from './pages/ServiceDetailPage';
-import SolutionsPage from './pages/SolutionsPage';
 import WorkPage from './pages/WorkPage';
 import CaseStudyPage from './pages/CaseStudyPage';
 import AboutPage from './pages/AboutPage';
-import InsightsPage from './pages/InsightsPage';
-import InsightDetailPage from './pages/InsightDetailPage';
 import ContactPage from './pages/ContactPage';
+import ShowcaseSitePage from './pages/showcase/ShowcaseSitePage';
 
 export default function App() {
   return (
-    <Layout>
-      <Routes>
-        {/* HOME */}
-        <Route path="/" element={<HomePage />} />
+    <Routes>
+      {/* Standalone interactive showcase websites (no mKavs chrome) */}
+      <Route path="/preview/:slug" element={<ShowcaseSitePage />} />
 
-        {/* SERVICES (exact 11 sitemap child pages) */}
-        <Route path="/services" element={<ServicesPage />} />
-        <Route path="/services/:slug" element={<ServiceDetailPage />} />
+      {/* Main mKavs site */}
+      <Route
+        path="*"
+        element={
+          <Layout>
+            <Routes>
+              {/* HOME */}
+              <Route path="/" element={<HomePage />} />
 
-        {/* SOLUTIONS (exact 8 sitemap child views) */}
-        <Route path="/solutions" element={<SolutionsPage />} />
-        <Route path="/solutions/:slug" element={<SolutionsPage />} />
+              {/* SERVICES (exact 11 sitemap child pages) */}
+              <Route path="/services" element={<ServicesPage />} />
+              <Route path="/services/:slug" element={<ServiceDetailPage />} />
 
-        {/* WORK (Case Studies & Projects) */}
-        <Route path="/work" element={<WorkPage defaultTab="all" />} />
-        <Route path="/work/case-studies" element={<WorkPage defaultTab="case-studies" />} />
-        <Route path="/work/projects" element={<WorkPage defaultTab="projects" />} />
-        <Route path="/work/:slug" element={<CaseStudyPage />} />
+              {/* WORK (Case Studies & Projects) */}
+              <Route path="/work" element={<WorkPage defaultTab="all" />} />
+              <Route path="/work/case-studies" element={<WorkPage defaultTab="case-studies" />} />
+              <Route path="/work/projects" element={<WorkPage defaultTab="projects" />} />
+              <Route path="/work/:slug" element={<CaseStudyPage />} />
 
-        {/* ABOUT (Company, Leadership, Our Approach) */}
-        <Route path="/about" element={<AboutPage section="company" />} />
-        <Route path="/about/company" element={<AboutPage section="company" />} />
-        <Route path="/about/leadership" element={<AboutPage section="leadership" />} />
-        <Route path="/about/our-approach" element={<AboutPage section="our-approach" />} />
-        <Route path="/leadership" element={<AboutPage section="leadership" />} />
+              {/* ABOUT (Company, Leadership, Our Approach) */}
+              <Route path="/about" element={<AboutPage section="company" />} />
+              <Route path="/about/company" element={<AboutPage section="company" />} />
+              <Route path="/about/leadership" element={<AboutPage section="leadership" />} />
+              <Route path="/about/our-approach" element={<AboutPage section="our-approach" />} />
+              <Route path="/leadership" element={<AboutPage section="leadership" />} />
 
-        {/* INSIGHTS (Articles, Technology, Business, Case Studies) */}
-        <Route path="/insights" element={<InsightsPage defaultCategory="All" />} />
-        <Route path="/insights/articles" element={<InsightsPage defaultCategory="Articles" />} />
-        <Route path="/insights/technology" element={<InsightsPage defaultCategory="Technology" />} />
-        <Route path="/insights/business" element={<InsightsPage defaultCategory="Business" />} />
-        <Route path="/insights/case-studies" element={<InsightsPage defaultCategory="Case Studies" />} />
-        <Route path="/insights/:slug" element={<InsightDetailPage />} />
+              {/* CONTACT (Start a Project & General Enquiry) */}
+              <Route path="/contact" element={<ContactPage defaultMode="project" />} />
+              <Route path="/contact/start-a-project" element={<ContactPage defaultMode="project" />} />
+              <Route path="/contact/general-enquiry" element={<ContactPage defaultMode="enquiry" />} />
 
-        {/* CONTACT (Start a Project & General Enquiry) */}
-        <Route path="/contact" element={<ContactPage defaultMode="project" />} />
-        <Route path="/contact/start-a-project" element={<ContactPage defaultMode="project" />} />
-        <Route path="/contact/general-enquiry" element={<ContactPage defaultMode="enquiry" />} />
-
-        {/* Fallback */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Layout>
+              {/* Fallback */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Layout>
+        }
+      />
+    </Routes>
   );
 }

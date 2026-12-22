@@ -3,16 +3,14 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
-import { SERVICES_DETAIL, SOLUTIONS_LIST } from '../data/siteData';
+import { SERVICES_DETAIL } from '../data/siteData';
 
 // Exact Primary Navbar from Website content Phase 1 - Draft.pdf §4 & §5.1
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'Services', to: '/services', mega: 'services' },
-  { label: 'Solutions', to: '/solutions', mega: 'solutions' },
   { label: 'Work', to: '/work' },
   { label: 'About', to: '/about' },
-  { label: 'Insights', to: '/insights' },
   { label: 'Contact', to: '/contact' },
 ];
 
@@ -25,7 +23,6 @@ export function Navbar() {
   const isDarkHeroRoute =
     location.pathname === '/' ||
     location.pathname === '/services' ||
-    location.pathname.startsWith('/solutions') ||
     location.pathname.startsWith('/contact');
 
   const useDarkSurface = !scrolled && isDarkHeroRoute;
@@ -60,7 +57,7 @@ export function Navbar() {
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${headerClasses}`}
       onMouseLeave={() => setOpenMenu(null)}
     >
-      <div className="mx-auto flex h-[74px] max-w-[1360px] items-center justify-between px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto flex h-[74px] max-w-[1360px] items-center justify-between px-4 sm:px-8 lg:px-12">
         {/* Approved mKavs Logo (Home Link) */}
         <Link to="/" className="shrink-0 py-1 focus:outline-none" aria-label="mKavs Global Tech Home">
           <BrandLogo variant={useDarkSurface ? 'dark' : 'light'} size="md" />
@@ -127,15 +124,16 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          className={`inline-flex h-10 w-10 items-center justify-center border lg:hidden ${useDarkSurface ? 'border-white/20 text-white' : 'border-[#D1D8DE] text-[#11122E]'
+          className={`inline-flex h-11 w-11 items-center justify-center border lg:hidden cursor-pointer ${useDarkSurface ? 'border-white/20 text-white' : 'border-[#D1D8DE] text-[#11122E]'
             }`}
           aria-label="Toggle Menu"
+          aria-expanded={mobileOpen}
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Desktop Mega Menu — Services (exact 11) & Solutions (exact 8) */}
+      {/* Desktop Mega Menu — Services (exact 11) */}
       <AnimatePresence>
         {openMenu === 'services' && (
           <motion.div
@@ -185,55 +183,6 @@ export function Navbar() {
             </div>
           </motion.div>
         )}
-
-        {openMenu === 'solutions' && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden border-b border-[#D1D8DE] bg-white text-[#11122E] shadow-[0_24px_60px_rgba(17,18,46,0.14)] lg:block"
-          >
-            <div className="mx-auto grid max-w-[1360px] grid-cols-12 gap-8 px-12 py-10">
-              <div className="col-span-3 flex flex-col justify-between border-r border-[#D1D8DE] pr-8">
-                <div>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#D90D29]">
-                    Solutions • 8 Tracks
-                  </span>
-                  <h3 className="mt-3 font-display text-[30px] font-extrabold leading-[0.98] text-[#11122E]">
-                    Built around your growth stage.
-                  </h3>
-                  <p className="mt-3 text-[14px] leading-[1.55] text-[#50556D]">
-                    Tailored execution blueprints for startups, small businesses, growing companies, and enterprises.
-                  </p>
-                </div>
-                <Link
-                  to="/solutions"
-                  className="group mt-6 inline-flex items-center gap-2 text-[13px] font-semibold text-[#D90D29]"
-                >
-                  <span>Solutions Overview</span>
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </div>
-              <div className="col-span-9 grid grid-cols-2 gap-x-8 gap-y-3">
-                {SOLUTIONS_LIST.map((sol) => (
-                  <Link
-                    key={sol.slug}
-                    to={`/solutions/${sol.slug}`}
-                    className="group flex items-baseline justify-between border-b border-[#D1D8DE]/70 py-2.5 transition-colors hover:border-[#D90D29]"
-                  >
-                    <span className="font-sans text-[14px] font-semibold text-[#11122E] group-hover:text-[#D90D29]">
-                      {sol.name}
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6F758E]">
-                      {sol.stage}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        )}
       </AnimatePresence>
 
       {/* Mobile Drawer — exact Sitemap pages only */}
@@ -244,17 +193,15 @@ export function Navbar() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: '100%' }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 top-[74px] z-40 flex flex-col justify-between overflow-y-auto bg-[#11122E] px-6 py-8 text-white lg:hidden"
+            className="fixed inset-x-0 top-[74px] z-40 flex h-[calc(100dvh-74px)] flex-col justify-between overflow-y-auto bg-[#11122E] px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-white lg:hidden"
           >
             <nav className="space-y-1">
               {[
                 { label: 'Home', to: '/' },
                 { label: 'Services', to: '/services' },
-                { label: 'Solutions', to: '/solutions' },
                 { label: 'Work', to: '/work' },
                 { label: 'About', to: '/about' },
                 { label: 'Leadership', to: '/about/leadership' },
-                { label: 'Insights', to: '/insights' },
                 { label: 'Contact', to: '/contact' },
               ].map((link) => (
                 <Link

@@ -4,18 +4,25 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
 export function Eyebrow({ children, tone = 'dark', className = '' }) {
-  const dot = tone === 'light' ? 'bg-white' : tone === 'red' ? 'bg-[#D90D29]' : 'bg-[#D90D29]';
+  const dot =
+    tone === 'light'
+      ? 'bg-white'
+      : tone === 'on-dark'
+        ? 'bg-[#FB3450]'
+        : 'bg-[#D90D29]';
   const text =
     tone === 'light'
-      ? 'text-white/75'
+      ? 'text-white/90'
       : tone === 'on-dark'
-        ? 'text-[#D1D8DE]'
-        : 'text-[#50556D]';
+        ? 'text-white'
+        : tone === 'red'
+          ? 'text-[#D90D29]'
+          : 'text-[#11122E]';
   return (
     <span
-      className={`inline-flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] ${text} ${className}`}
+      className={`inline-flex items-center gap-2.5 font-mono text-[12px] font-bold uppercase tracking-[0.12em] sm:gap-3 sm:text-[14px] sm:tracking-[0.14em] ${text} ${className}`}
     >
-      <span className={`h-1.5 w-1.5 ${dot}`} aria-hidden="true" />
+      <span className={`h-2 w-2 shrink-0 sm:h-2.5 sm:w-2.5 ${dot}`} aria-hidden="true" />
       {children}
     </span>
   );
@@ -76,12 +83,12 @@ export function Button({
   ...rest
 }) {
   const base =
-    'group inline-flex items-center justify-center gap-2 font-sans font-semibold tracking-[0.01em] transition-all duration-200 whitespace-nowrap cursor-pointer select-none';
+    'group inline-flex max-w-full items-center justify-center gap-2 font-sans font-semibold tracking-[0.01em] transition-all duration-200 whitespace-nowrap cursor-pointer select-none';
 
   const sizes = {
-    sm: 'px-4 py-2 text-[13px]',
-    md: 'px-6 py-3 text-[14px]',
-    lg: 'px-7 py-4 text-[15px]',
+    sm: 'px-4 py-2.5 text-[13px]',
+    md: 'px-5 py-3 text-[14px] sm:px-6',
+    lg: 'px-5 py-3.5 text-[14px] sm:px-7 sm:py-4 sm:text-[15px]',
   };
 
   const variants = {
@@ -125,26 +132,26 @@ export function Button({
 }
 
 export function Container({ children, className = '' }) {
-  return <div className={`mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12 ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full max-w-[1360px] px-4 sm:px-8 lg:px-12 ${className}`}>{children}</div>;
 }
 
 export function SectionHeader({ eyebrow, title, description, tone = 'dark', action, className = '' }) {
   const titleColor = tone === 'on-dark' ? 'text-white' : 'text-[#11122E]';
   const descColor = tone === 'on-dark' ? 'text-[#D1D8DE]/80' : 'text-[#50556D]';
   return (
-    <div className={`flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between ${className}`}>
+    <div className={`flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-end lg:justify-between ${className}`}>
       <div className="max-w-3xl">
         {eyebrow && (
-          <Eyebrow tone={tone === 'on-dark' ? 'on-dark' : 'red'} className="mb-4">
+          <Eyebrow tone={tone === 'on-dark' ? 'on-dark' : 'red'} className="mb-3 sm:mb-4">
             {eyebrow}
           </Eyebrow>
         )}
         <h2
-          className={`font-display text-[42px] font-extrabold leading-[0.94] sm:text-[54px] lg:text-[64px] ${titleColor}`}
+          className={`font-display text-[34px] font-extrabold leading-[0.96] sm:text-[52px] lg:text-[64px] ${titleColor}`}
         >
           {title}
         </h2>
-        {description && <p className={`mt-5 max-w-2xl text-[16px] leading-[1.6] sm:text-[17px] ${descColor}`}>{description}</p>}
+        {description && <p className={`mt-4 max-w-2xl text-[15px] leading-[1.6] sm:mt-5 sm:text-[17px] ${descColor}`}>{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>

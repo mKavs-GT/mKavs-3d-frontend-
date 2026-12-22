@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, LayoutGrid, List, Search } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, LayoutGrid, List, Search } from 'lucide-react';
 import { PROJECTS } from '../data/siteData';
-import { Button, Container, Eyebrow } from '../components/UI';
+import { Button, Container } from '../components/UI';
+
+const formatDomain = (url) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 const WORK_TABS = [
   { id: 'all', label: 'All Work', to: '/work' },
@@ -34,27 +36,19 @@ export default function WorkPage({ defaultTab = 'all' }) {
         p.summary.toLowerCase().includes(q) ||
         p.tags.some((t) => t.toLowerCase().includes(q));
       return tabOk && catOk && qOk;
-    });
+    }).sort((a, b) => Number(Boolean(b.liveUrl)) - Number(Boolean(a.liveUrl)));
   }, [tab, category, query]);
 
   return (
     <div className="bg-white text-[#11122E]">
       {/* Header */}
-      <section className="border-b border-[#D1D8DE] bg-[#F8F9FB] pt-[128px] pb-16 lg:pt-[148px] lg:pb-20">
+      <section className="border-b border-[#D1D8DE] bg-[#F8F9FB] pt-[102px] pb-12 sm:pt-[128px] sm:pb-16 lg:pt-[148px] lg:pb-20">
         <Container>
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-3xl">
-              <Eyebrow tone="red" className="mb-4">
-                Work • {tab === 'case-studies' ? 'Featured Case Studies' : `${PROJECTS.length} Projects`}
-              </Eyebrow>
-              <h1 className="font-display text-[52px] font-extrabold leading-[0.9] text-[#11122E] sm:text-[70px] lg:text-[84px]">
-                {tab === 'case-studies' ? 'Case studies.' : 'Explore our shipped work.'}
-              </h1>
-              <p className="mt-5 max-w-2xl text-[17px] leading-[1.6] text-[#50556D]">
-                E-commerce platforms, company sites, dashboards, portals, and creative portfolios — built with precision and tailored to each brand.
-              </p>
-            </div>
-            <Button to="/contact/start-a-project" variant="primary" size="lg" arrow>
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <h1 className="font-display text-[38px] font-extrabold leading-[0.94] text-[#11122E] sm:text-[64px] lg:text-[84px]">
+              {tab === 'case-studies' ? 'Case studies.' : 'Explore our work.'}
+            </h1>
+            <Button to="/contact/start-a-project" variant="primary" size="lg" arrow className="w-full sm:w-auto">
               Start a Project
             </Button>
           </div>
@@ -110,7 +104,7 @@ export default function WorkPage({ defaultTab = 'all' }) {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search projects..."
                   aria-label="Search projects"
-                  className="w-full border border-[#D1D8DE] bg-white py-2 pr-3 pl-9 text-[13px] text-[#11122E] placeholder:text-[#6F758E] focus:border-[#D90D29] focus:outline-none"
+                  className="w-full border border-[#D1D8DE] bg-white py-2.5 pr-3 pl-9 text-[16px] text-[#11122E] placeholder:text-[#6F758E] focus:border-[#D90D29] focus:outline-none sm:py-2 sm:text-[13px]"
                 />
               </div>
 
@@ -138,7 +132,7 @@ export default function WorkPage({ defaultTab = 'all' }) {
       </section>
 
       {/* Portfolio Results */}
-      <section className="py-16 lg:py-24">
+      <section className="py-12 sm:py-16 lg:py-24">
         <Container>
           {filtered.length === 0 ? (
             <div className="border border-[#D1D8DE] bg-[#F8F9FB] p-16 text-center">
@@ -156,68 +150,171 @@ export default function WorkPage({ defaultTab = 'all' }) {
             </div>
           ) : view === 'grid' ? (
             <div className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((project, idx) => (
-                <motion.div
-                  key={project.slug}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.25) }}
-                >
-                  <Link to={`/work/${project.slug}`} className="group block">
+              {filtered.map((project, idx) => {
+                const hasLive = Boolean(project.liveUrl);
+                const canPreview = !hasLive && Boolean(project.image);
+                const cardInner = (
+                  <>
                     <div className="relative overflow-hidden bg-[#F3F5F8]">
-                      <img
-                        src={project.image}
-                        alt={`${project.title} showcase`}
-                        className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                      />
+                      {project.image ? (
+                        <img
+                          src={project.image}
+                          alt={`${project.title} showcase`}
+                          className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                        />
+                      ) : (
+                        <div className={`flex aspect-[16/10] w-full flex-col justify-between bg-[#11122E] bg-arch-grid-dark p-6 text-white ${hasLive ? 'transition-colors duration-300 group-hover:bg-[#191B42]' : ''}`}>
+                          <div className="flex items-center justify-end">
+                            {hasLive && (
+                              <ArrowUpRight className="h-5 w-5 text-white/40 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FB3450]" />
+                            )}
+                          </div>
+                          <div>
+                            <p className="font-display text-[36px] font-extrabold leading-none text-white">
+                              {project.title}
+                            </p>
+                            {hasLive && (
+                              <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#FB3450]">
+                                {formatDomain(project.liveUrl)}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      )}
                       <span className="absolute top-3 left-3 bg-[#11122E] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white">
                         {project.category}
                       </span>
+                      {hasLive && (
+                        <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-[#D90D29] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
+                          <span className="h-1.5 w-1.5 bg-white" />
+                          Live
+                        </span>
+                      )}
                     </div>
                     <div className="mt-4 flex items-baseline justify-between gap-4 border-b border-[#D1D8DE] pb-3">
                       <h2 className="font-display text-[28px] font-bold leading-none text-[#11122E] group-hover:text-[#D90D29]">
                         {project.title}
                       </h2>
-                      <ArrowUpRight className="h-4 w-4 text-[#6F758E] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#D90D29]" />
+                      {(hasLive || canPreview) && (
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-[#6F758E] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#D90D29]" />
+                      )}
                     </div>
                     <p className="mt-2.5 text-[14px] leading-[1.55] text-[#50556D]">{project.summary}</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {project.tags.map((tag) => (
-                        <span key={tag} className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6F758E]">
-                          {tag}
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap gap-2">
+                        {project.tags.map((tag) => (
+                          <span key={tag} className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6F758E]">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                      {hasLive ? (
+                        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#D90D29] transition-colors group-hover:text-[#11122E]">
+                          <span>{formatDomain(project.liveUrl)}</span>
+                          <ExternalLink className="h-3 w-3" />
                         </span>
-                      ))}
+                      ) : canPreview ? (
+                        <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#50556D] transition-colors group-hover:text-[#D90D29]">
+                          Open Site
+                        </span>
+                      ) : null}
                     </div>
-                  </Link>
-                </motion.div>
-              ))}
+                  </>
+                );
+
+                return (
+                  <motion.div
+                    key={project.slug}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.25) }}
+                    className="flex flex-col"
+                  >
+                    {hasLive ? (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group block"
+                      >
+                        {cardInner}
+                      </a>
+                    ) : canPreview ? (
+                      <Link
+                        to={`/preview/${project.slug}`}
+                        className="group block"
+                      >
+                        {cardInner}
+                      </Link>
+                    ) : (
+                      <div className="block">{cardInner}</div>
+                    )}
+                  </motion.div>
+                );
+              })}
             </div>
           ) : (
             <div className="divide-y divide-[#D1D8DE] border-y border-[#D1D8DE]">
-              {filtered.map((project, idx) => (
-                <Link
-                  key={project.slug}
-                  to={`/work/${project.slug}`}
-                  className="group grid items-center gap-5 py-6 transition-colors hover:bg-[#F8F9FB] lg:grid-cols-12 lg:px-4"
-                >
-                  <div className="font-mono text-[12px] text-[#6F758E] lg:col-span-1">
-                    {String(idx + 1).padStart(2, '0')}
+              {filtered.map((project, idx) => {
+                const hasLive = Boolean(project.liveUrl);
+                const canPreview = !hasLive && Boolean(project.image);
+                const rowInner = (
+                  <>
+                    <div className="font-mono text-[12px] text-[#6F758E] lg:col-span-1">
+                      {String(idx + 1).padStart(2, '0')}
+                    </div>
+                    <div className="lg:col-span-3">
+                      <h2 className="font-display text-[30px] font-bold leading-none text-[#11122E] group-hover:text-[#D90D29]">
+                        {project.title}
+                      </h2>
+                    </div>
+                    <div className="text-[14px] text-[#50556D] lg:col-span-4">{project.summary}</div>
+                    <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#50556D] lg:col-span-2">
+                      {project.category}
+                    </div>
+                    <div className="flex items-center justify-between gap-4 lg:col-span-2 lg:justify-end">
+                      {hasLive ? (
+                        <span className="inline-flex items-center gap-1.5 border border-[#D90D29] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#D90D29] transition-colors group-hover:bg-[#D90D29] group-hover:text-white">
+                          <span>Visit Live</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </span>
+                      ) : canPreview ? (
+                        <span className="inline-flex items-center gap-1.5 border border-[#11122E]/25 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#11122E] transition-colors group-hover:border-[#D90D29] group-hover:bg-[#D90D29] group-hover:text-white">
+                          <span>Open Site</span>
+                          <ArrowUpRight className="h-3 w-3" />
+                        </span>
+                      ) : null}
+                    </div>
+                  </>
+                );
+
+                return hasLive ? (
+                  <a
+                    key={project.slug}
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group grid items-center gap-4 py-6 transition-colors hover:bg-[#F8F9FB] lg:grid-cols-12 lg:gap-5 lg:px-4"
+                  >
+                    {rowInner}
+                  </a>
+                ) : canPreview ? (
+                  <Link
+                    key={project.slug}
+                    to={`/preview/${project.slug}`}
+                    className="group grid items-center gap-4 py-6 transition-colors hover:bg-[#F8F9FB] lg:grid-cols-12 lg:gap-5 lg:px-4"
+                  >
+                    {rowInner}
+                  </Link>
+                ) : (
+                  <div
+                    key={project.slug}
+                    className="grid items-center gap-4 py-6 lg:grid-cols-12 lg:gap-5 lg:px-4"
+                  >
+                    {rowInner}
                   </div>
-                  <div className="lg:col-span-3">
-                    <h2 className="font-display text-[30px] font-bold leading-none text-[#11122E] group-hover:text-[#D90D29]">
-                      {project.title}
-                    </h2>
-                  </div>
-                  <div className="text-[14px] text-[#50556D] lg:col-span-4">{project.summary}</div>
-                  <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#50556D] lg:col-span-2">
-                    {project.category}
-                  </div>
-                  <div className="flex items-center justify-between lg:col-span-2 lg:justify-end lg:gap-4">
-                    <img src={project.image} alt="" className="h-12 w-20 object-cover" />
-                    <ArrowUpRight className="h-4 w-4 text-[#6F758E] group-hover:text-[#D90D29]" />
-                  </div>
-                </Link>
-              ))}
+                );
+              })}
             </div>
           )}
         </Container>

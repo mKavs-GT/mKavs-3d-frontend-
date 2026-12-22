@@ -7,24 +7,24 @@ export default function ServicesPage() {
   return (
     <div className="bg-white text-[#11122E]">
       {/* Dark Architectural Hero */}
-      <section className="relative overflow-hidden bg-[#0B0C20] pt-[130px] pb-20 text-white lg:pt-[152px] lg:pb-24">
+      <section className="relative overflow-hidden bg-[#0B0C20] pt-[102px] pb-14 text-white sm:pt-[130px] sm:pb-20 lg:pt-[152px] lg:pb-24">
         <div className="pointer-events-none absolute inset-0 bg-arch-grid-dark opacity-70" />
         <Container className="relative z-10">
-          <Eyebrow tone="on-dark" className="mb-5">
+          <Eyebrow tone="on-dark" className="mb-4 sm:mb-5">
             Services Architecture • 7 Core Pillars
           </Eyebrow>
-          <h1 className="max-w-4xl font-display text-[52px] font-extrabold leading-[0.9] sm:text-[70px] lg:text-[84px]">
+          <h1 className="max-w-4xl font-display text-[38px] font-extrabold leading-[0.94] sm:text-[64px] lg:text-[84px]">
             One ecosystem covering build, brand, AI, and growth.
           </h1>
-          <p className="mt-6 max-w-2xl text-[18px] leading-[1.6] text-[#D1D8DE]/85">
+          <p className="mt-5 max-w-2xl text-[15.5px] leading-[1.6] text-[#D1D8DE]/85 sm:mt-6 sm:text-[18px]">
             Every technical capability is framed around a concrete business outcome — faster interfaces, cleaner operations, stronger search visibility, and durable architecture.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
             {SERVICE_PILLARS.map((p) => (
               <a
                 key={p.id}
                 href={`#${p.id}`}
-                className="border border-white/20 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-white/80 transition-colors hover:border-[#D90D29] hover:bg-[#D90D29] hover:text-white"
+                className="border border-white/20 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/80 transition-colors hover:border-[#D90D29] hover:bg-[#D90D29] hover:text-white sm:px-3.5 sm:py-2 sm:text-[11px] sm:tracking-[0.14em]"
               >
                 {p.index} {p.shortTitle}
               </a>
@@ -39,7 +39,7 @@ export default function ServicesPage() {
           <div
             key={pillar.id}
             id={pillar.id}
-            className={`scroll-mt-[74px] py-20 lg:py-24 ${idx % 2 === 1 ? 'bg-[#F8F9FB]' : 'bg-white'}`}
+            className={`scroll-mt-[74px] py-14 sm:py-20 lg:py-24 ${idx % 2 === 1 ? 'bg-[#F8F9FB]' : 'bg-white'}`}
           >
             <Container>
               <Reveal>
@@ -48,7 +48,7 @@ export default function ServicesPage() {
                     <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.18em] text-[#D90D29]">
                       Pillar {pillar.index}
                     </span>
-                    <h2 className="mt-3 font-display text-[40px] font-extrabold leading-[0.95] text-[#11122E] sm:text-[50px]">
+                    <h2 className="mt-3 font-display text-[32px] font-extrabold leading-[0.96] text-[#11122E] sm:text-[44px] lg:text-[50px]">
                       {pillar.title}
                     </h2>
                     <p className="mt-4 text-[17px] font-medium leading-[1.5] text-[#11122E]">
@@ -111,17 +111,17 @@ export default function ServicesPage() {
       </section>
 
       {/* Bottom CTA */}
-      <section className="bg-[#11122E] py-20 text-white">
-        <Container className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+      <section className="bg-[#11122E] py-14 text-white sm:py-20">
+        <Container className="flex flex-col items-start justify-between gap-6 sm:gap-8 lg:flex-row lg:items-center">
           <div>
-            <h2 className="font-display text-[42px] font-extrabold leading-none sm:text-[54px]">
+            <h2 className="font-display text-[34px] font-extrabold leading-none sm:text-[46px] lg:text-[54px]">
               Not sure which capabilities fit best?
             </h2>
-            <p className="mt-3 text-[16px] text-[#D1D8DE]/80">
+            <p className="mt-3 text-[15px] text-[#D1D8DE]/80 sm:text-[16px]">
               Tell us where your business is headed and we&apos;ll map the leanest stack to get there.
             </p>
           </div>
-          <Button to="/contact" variant="primary" size="lg" arrow>
+          <Button to="/contact" variant="primary" size="lg" arrow className="w-full sm:w-auto">
             Book a Consultation
           </Button>
         </Container>

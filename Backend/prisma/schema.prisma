@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LeadMode {
+  project
+  enquiry
+}
+
+enum LeadStatus {
+  new
+  contacted
+  booked
+  closed
+}
+
+enum SubscriberStatus {
+  active
+  unsubscribed
+}
+
+model Lead {
+  id          String     @id @default(cuid())
+  refCode     String     @unique
+  mode        LeadMode   @default(project)
+  name        String
+  company     String?
+  email       String
+  phone       String
+  hasDiscord  Boolean?
+  projectType String?
+  budgetTier  String?
+  timeline    String?
+  referral    String?
+  description String     @db.Text
+  status      LeadStatus @default(new)
+  createdAt   DateTime   @default(now())
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+model NewsletterSubscriber {
+  id        String           @id @default(cuid())
+  email     String           @unique
+  status    SubscriberStatus @default(active)
+  createdAt DateTime         @default(now())
+}
+
+model StudioConfig {
+  id              Int      @id @default(1)
+  monthlyCapacity Int      @default(4)
+  slotsRemaining  Int      @default(2)
+  updatedAt       DateTime @updatedAt
+}

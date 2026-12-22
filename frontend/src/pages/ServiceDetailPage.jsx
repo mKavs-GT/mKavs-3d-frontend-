@@ -15,7 +15,7 @@ export default function ServiceDetailPage() {
   return (
     <div className="bg-white text-[#11122E]">
       {/* Hero */}
-      <section className="border-b border-[#D1D8DE] bg-[#F8F9FB] pt-[124px] pb-16 lg:pt-[144px] lg:pb-24">
+      <section className="border-b border-[#D1D8DE] bg-[#F8F9FB] pt-[102px] pb-12 sm:pt-[124px] sm:pb-16 lg:pt-[144px] lg:pb-24">
         <Container>
           <Link
             to="/services"
@@ -30,18 +30,18 @@ export default function ServiceDetailPage() {
               <Eyebrow tone="red" className="mb-4">
                 {service.eyebrow}
               </Eyebrow>
-              <h1 className="font-display text-[48px] font-extrabold leading-[0.92] text-[#11122E] sm:text-[64px] lg:text-[76px]">
+              <h1 className="font-display text-[38px] font-extrabold leading-[0.94] text-[#11122E] sm:text-[58px] lg:text-[76px]">
                 {service.name}
               </h1>
-              <p className="mt-5 font-display text-[26px] font-semibold leading-[1.15] text-[#24245E] sm:text-[32px]">
+              <p className="mt-4 font-display text-[22px] font-semibold leading-[1.15] text-[#24245E] sm:mt-5 sm:text-[28px] lg:text-[32px]">
                 {service.heroHeadline}
               </p>
-              <p className="mt-4 max-w-2xl text-[16px] leading-[1.65] text-[#50556D]">
+              <p className="mt-4 max-w-2xl text-[15.5px] leading-[1.65] text-[#50556D] sm:text-[16px]">
                 {service.heroCopy}
               </p>
             </div>
-            <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-              <Button to="/contact" variant="primary" size="lg" arrow>
+            <div className="flex w-full flex-wrap gap-3 sm:w-auto lg:col-span-4 lg:justify-end">
+              <Button to="/contact" variant="primary" size="lg" arrow className="w-full sm:w-auto">
                 Start This Project
               </Button>
             </div>
@@ -221,12 +221,12 @@ export default function ServiceDetailPage() {
       </section>
 
       {/* CTA */}
-      <section className="bg-[#D90D29] py-16 text-white">
+      <section className="bg-[#D90D29] py-14 text-white sm:py-16">
         <Container className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
-          <h2 className="font-display text-[40px] font-extrabold leading-none sm:text-[50px]">
+          <h2 className="font-display text-[34px] font-extrabold leading-none sm:text-[44px] lg:text-[50px]">
             Ready to scope {service.name}?
           </h2>
-          <Button to="/contact" variant="navy" size="lg" arrow>
+          <Button to="/contact" variant="navy" size="lg" arrow className="w-full sm:w-auto">
             Start a Project
           </Button>
         </Container>

@@ -4,13 +4,13 @@
 export function BrandLogo({ variant = 'dark', showWordmark = true, size = 'md', className = '' }) {
   const iconSizes = {
     sm: 'h-7 w-7',
-    md: 'h-9 w-9',
-    lg: 'h-11 w-11',
+    md: 'h-8 w-8 sm:h-9 sm:w-9',
+    lg: 'h-10 w-10 sm:h-11 sm:w-11',
   };
   const wordmarkSizes = {
-    sm: 'h-4',
-    md: 'h-[19px]',
-    lg: 'h-6',
+    sm: 'h-3.5 sm:h-4',
+    md: 'h-[15px] sm:h-[19px]',
+    lg: 'h-5 sm:h-6',
   };
 
   const iconSrc =

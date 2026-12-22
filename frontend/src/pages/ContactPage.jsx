@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Check, Mail, MessageSquare, Phone } from 'lucide-react';
 import { BRAND, BUDGET_TIERS, PROJECT_TYPES } from '../data/siteData';
 import { Container, Eyebrow } from '../components/UI';
+import { fetchAvailability, submitLead } from '../lib/api';
 
 const INITIAL_FORM = {
   name: '',
@@ -15,32 +16,60 @@ const INITIAL_FORM = {
   timeline: '1–2 Months',
   referral: '',
   description: '',
+  website: '',
 };
 
 export default function ContactPage({ defaultMode = 'project' }) {
   const [mode, setMode] = useState(defaultMode);
   const [form, setForm] = useState(INITIAL_FORM);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(null);
+  const [availability, setAvailability] = useState({
+    monthlyCapacity: BRAND.monthlyCapacity,
+    slotsRemaining: BRAND.slotsRemaining,
+  });
 
   useEffect(() => {
     setMode(defaultMode);
   }, [defaultMode]);
 
+  useEffect(() => {
+    let active = true;
+    fetchAvailability()
+      .then((data) => {
+        if (active && typeof data?.slotsRemaining === 'number' && typeof data?.monthlyCapacity === 'number') {
+          setAvailability(data);
+        }
+      })
+      .catch(() => {
+        // Keep static BRAND defaults if backend is offline.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const update = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const record = {
-      ...form,
-      mode,
-      id: `MK-${Math.floor(1000 + Math.random() * 9000)}`,
-      submittedAt: new Date().toLocaleDateString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      }),
-    };
-    setSubmitted(record);
+    if (submitting) return;
+    setError('');
+    setSubmitting(true);
+    try {
+      const data = await submitLead({ ...form, mode });
+      setSubmitted({
+        ...form,
+        mode: data.mode || mode,
+        id: data.id,
+        submittedAt: data.submittedAt,
+      });
+    } catch (err) {
+      setError(err.message || 'Could not submit your request. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const whatsappSummary = submitted
@@ -51,16 +80,16 @@ export default function ContactPage({ defaultMode = 'project' }) {
 
   return (
     <div className="bg-white text-[#11122E]">
-      <section className="relative overflow-hidden bg-[#0B0C20] pt-[128px] pb-20 text-white lg:pt-[148px] lg:pb-24">
+      <section className="relative overflow-hidden bg-[#0B0C20] pt-[102px] pb-16 text-white sm:pt-[128px] sm:pb-20 lg:pt-[148px] lg:pb-24">
         <div className="pointer-events-none absolute inset-0 bg-arch-grid-dark opacity-70" />
         <Container className="relative z-10">
-          <div className="grid gap-12 lg:grid-cols-12">
+          <div className="grid gap-10 sm:gap-12 lg:grid-cols-12">
             {/* Left Editorial Pitch (preserving the iconic old site hook!) */}
             <div className="lg:col-span-5">
-              <Eyebrow tone="on-dark" className="mb-5">
+              <Eyebrow tone="on-dark" className="mb-4 sm:mb-5">
                 Start A Project • Limited Intake
               </Eyebrow>
-              <h1 className="font-display text-[52px] font-extrabold leading-[0.88] sm:text-[66px] lg:text-[74px]">
+              <h1 className="font-display text-[42px] font-extrabold leading-[0.92] sm:text-[62px] lg:text-[74px]">
                 We only take <span className="text-[#FB3450]">4 projects</span> per month.
               </h1>
               <p className="mt-6 text-[17px] leading-[1.6] text-[#D1D8DE]/85">
@@ -105,7 +134,7 @@ export default function ContactPage({ defaultMode = 'project' }) {
 
             {/* Right Booking Form */}
             <div className="lg:col-span-7 lg:pl-8">
-              <div className="border border-white/15 bg-[#11122E] p-7 sm:p-10">
+              <div className="border border-white/15 bg-[#11122E] p-5 sm:p-8 lg:p-10">
                 {submitted ? (
                   <div className="py-10">
                     <div className="flex h-12 w-12 items-center justify-center bg-[#D90D29]">
@@ -175,9 +204,27 @@ export default function ContactPage({ defaultMode = 'project' }) {
                         {mode === 'project' ? 'Book Your Slot' : 'Send An Enquiry'}
                       </span>
                       <span className="font-mono text-[11px] text-white/60">
-                        {BRAND.slotsRemaining} / {BRAND.monthlyCapacity} Available
+                        {availability.slotsRemaining} / {availability.monthlyCapacity} Available
                       </span>
                     </div>
+
+                    {/* Honeypot field hidden from real users */}
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={form.website}
+                      onChange={update('website')}
+                      aria-hidden="true"
+                      className="hidden"
+                    />
+
+                    {error && (
+                      <div role="alert" className="border border-[#FB3450] bg-[#D90D29]/15 px-4 py-3 text-[13px] text-white">
+                        {error}
+                      </div>
+                    )}
 
                     <div className="grid gap-5 sm:grid-cols-2">
                       <label className="block">
@@ -185,20 +232,22 @@ export default function ContactPage({ defaultMode = 'project' }) {
                         <input
                           required
                           type="text"
+                          autoComplete="name"
                           value={form.name}
                           onChange={update('name')}
                           placeholder="Your name"
-                          className="mt-2 w-full border-b border-white/25 bg-transparent py-2.5 text-[15px] text-white placeholder:text-white/30 focus:border-[#D90D29] focus:outline-none"
+                          className="mt-2 w-full border-b border-white/25 bg-transparent py-2.5 text-[16px] text-white placeholder:text-white/30 focus:border-[#D90D29] focus:outline-none sm:text-[15px]"
                         />
                       </label>
                       <label className="block">
                         <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/60">Company / Brand</span>
                         <input
                           type="text"
+                          autoComplete="organization"
                           value={form.company}
                           onChange={update('company')}
                           placeholder="Organization name"
-                          className="mt-2 w-full border-b border-white/25 bg-transparent py-2.5 text-[15px] text-white placeholder:text-white/30 focus:border-[#D90D29] focus:outline-none"
+                          className="mt-2 w-full border-b border-white/25 bg-transparent py-2.5 text-[16px] text-white placeholder:text-white/30 focus:border-[#D90D29] focus:outline-none sm:text-[15px]"
                         />
                       </label>
                     </div>
@@ -209,10 +258,11 @@ export default function ContactPage({ defaultMode = 'project' }) {
                         <input
                           required
                           type="email"
+                          autoComplete="email"
                           value={form.email}
                           onChange={update('email')}
                           placeholder="you@company.com"
-                          className="mt-2 w-full border-b border-white/25 bg-transparent py-2.5 text-[15px] text-white placeholder:text-white/30 focus:border-[#D90D29] focus:outline-none"
+                          className="mt-2 w-full border-b border-white/25 bg-transparent py-2.5 text-[16px] text-white placeholder:text-white/30 focus:border-[#D90D29] focus:outline-none sm:text-[15px]"
                         />
                       </label>
                       <label className="block">
@@ -220,10 +270,12 @@ export default function ContactPage({ defaultMode = 'project' }) {
                         <input
                           required
                           type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
                           value={form.phone}
                           onChange={update('phone')}
                           placeholder="+91 ..."
-                          className="mt-2 w-full border-b border-white/25 bg-transparent py-2.5 text-[15px] text-white placeholder:text-white/30 focus:border-[#D90D29] focus:outline-none"
+                          className="mt-2 w-full border-b border-white/25 bg-transparent py-2.5 text-[16px] text-white placeholder:text-white/30 focus:border-[#D90D29] focus:outline-none sm:text-[15px]"
                         />
                       </label>
                     </div>
@@ -234,7 +286,7 @@ export default function ContactPage({ defaultMode = 'project' }) {
                         <select
                           value={form.projectType}
                           onChange={update('projectType')}
-                          className="mt-2 w-full border-b border-white/25 bg-[#11122E] py-2.5 text-[15px] text-white focus:border-[#D90D29] focus:outline-none"
+                          className="mt-2 w-full border-b border-white/25 bg-[#11122E] py-2.5 text-[16px] text-white focus:border-[#D90D29] focus:outline-none sm:text-[15px]"
                         >
                           {PROJECT_TYPES.map((t) => (
                             <option key={t} value={t} className="bg-[#11122E] text-white">
@@ -248,7 +300,7 @@ export default function ContactPage({ defaultMode = 'project' }) {
                         <select
                           value={form.timeline}
                           onChange={update('timeline')}
-                          className="mt-2 w-full border-b border-white/25 bg-[#11122E] py-2.5 text-[15px] text-white focus:border-[#D90D29] focus:outline-none"
+                          className="mt-2 w-full border-b border-white/25 bg-[#11122E] py-2.5 text-[16px] text-white focus:border-[#D90D29] focus:outline-none sm:text-[15px]"
                         >
                           {['ASAP / 2–4 Weeks', '1–2 Months', '2–3 Months', 'Quarterly / Ongoing'].map((t) => (
                             <option key={t} value={t} className="bg-[#11122E] text-white">
@@ -314,7 +366,7 @@ export default function ContactPage({ defaultMode = 'project' }) {
                         value={form.referral}
                         onChange={update('referral')}
                         placeholder="LinkedIn, referral, Google, Instagram..."
-                        className="mt-2 w-full border-b border-white/25 bg-transparent py-2.5 text-[15px] text-white placeholder:text-white/30 focus:border-[#D90D29] focus:outline-none"
+                        className="mt-2 w-full border-b border-white/25 bg-transparent py-2.5 text-[16px] text-white placeholder:text-white/30 focus:border-[#D90D29] focus:outline-none sm:text-[15px]"
                       />
                     </label>
 
@@ -328,16 +380,17 @@ export default function ContactPage({ defaultMode = 'project' }) {
                         value={form.description}
                         onChange={update('description')}
                         placeholder="What are you building, what problem should it solve, and any reference links?"
-                        className="mt-2 w-full border-b border-white/25 bg-transparent py-2.5 text-[15px] text-white placeholder:text-white/30 focus:border-[#D90D29] focus:outline-none"
+                        className="mt-2 w-full border-b border-white/25 bg-transparent py-2.5 text-[16px] text-white placeholder:text-white/30 focus:border-[#D90D29] focus:outline-none sm:text-[15px]"
                       />
                     </label>
 
                     <button
                       type="submit"
-                      className="group inline-flex w-full items-center justify-center gap-2 bg-[#D90D29] px-7 py-4 text-[15px] font-semibold text-white transition-colors hover:bg-[#FB3450] cursor-pointer sm:w-auto"
+                      disabled={submitting}
+                      className="group inline-flex w-full items-center justify-center gap-2 bg-[#D90D29] px-7 py-4 text-[15px] font-semibold text-white transition-colors hover:bg-[#FB3450] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer sm:w-auto"
                     >
-                      <span>Start Your Project</span>
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      <span>{submitting ? 'Submitting...' : 'Start Your Project'}</span>
+                      {!submitting && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />}
                     </button>
                   </form>
                 )}

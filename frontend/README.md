@@ -28,8 +28,6 @@ npm run preview
 ## Exact Sitemap Routes
 - `/` — Home
 - `/services` + 11 service pages: `/services/web-development`, `/services/app-development`, `/services/ui-ux-design`, `/services/digital-marketing-seo`, `/services/branding-creative`, `/services/business-automation`, `/services/crm-erp-solutions`, `/services/ai-solutions`, `/services/cloud-devops`, `/services/cybersecurity`, `/services/enterprise-technology`
-- `/solutions` + 8 solution views: `/solutions/business-websites`, `/solutions/e-commerce`, `/solutions/saas-mvp`, `/solutions/crm-erp`, `/solutions/business-automation`, `/solutions/ai-solutions`, `/solutions/digital-transformation`, `/solutions/enterprise-solutions`
 - `/work`, `/work/case-studies`, `/work/projects`, `/work/:slug`
 - `/about`, `/about/company`, `/about/leadership` (`/leadership`), `/about/our-approach`
-- `/insights`, `/insights/articles`, `/insights/technology`, `/insights/business`, `/insights/case-studies`, `/insights/:slug`
 - `/contact`, `/contact/start-a-project`, `/contact/general-enquiry`

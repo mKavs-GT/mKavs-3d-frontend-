@@ -1,10 +1,7 @@
-import { useMemo, useState } from 'react';
-import { Snowflake } from 'lucide-react';
+import { useMemo } from 'react';
 
 // Visible yet refined drifting snow — crisp cool-white flakes with soft contrast on both dark & light bands.
 export function ChristmasOverlay() {
-  const [enabled, setEnabled] = useState(true);
-
   const flakes = useMemo(() => {
     const arr = [];
     for (let i = 0; i < 52; i++) {
@@ -22,48 +19,32 @@ export function ChristmasOverlay() {
   }, []);
 
   return (
-    <>
-      {enabled && (
-        <div
-          aria-hidden="true"
-          className="mkavs-snow-layer pointer-events-none fixed inset-0 z-30 overflow-hidden"
-        >
-          {flakes.map((f) => (
-            <span
-              key={f.id}
-              className="mkavs-flake absolute top-[-14px] rounded-full"
-              style={{
-                width: `${f.size}px`,
-                height: `${f.size}px`,
-                left: `${f.left}%`,
-                opacity: f.opacity,
-                backgroundColor: f.layer === 2 ? '#FFFFFF' : '#E6EFF9',
-                boxShadow:
-                  f.layer === 2
-                    ? '0 0 8px rgba(255,255,255,0.85), 0 0 2px rgba(17,18,46,0.28)'
-                    : '0 0 4px rgba(214,230,248,0.65), 0 0 1px rgba(17,18,46,0.22)',
-                filter: f.layer === 2 ? 'blur(0.4px)' : 'none',
-                animationDuration: `${f.duration}s`,
-                animationDelay: `${f.delay}s`,
-                '--mkavs-drift': `${f.drift}px`,
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Understated bottom-left seasonal toggle */}
-      <button
-        type="button"
-        onClick={() => setEnabled((v) => !v)}
-        aria-label={enabled ? 'Pause snowfall' : 'Enable snowfall'}
-        title={enabled ? 'Pause snowfall' : 'Enable snowfall'}
-        className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 border border-[#D6B779]/50 bg-[#11122E]/90 px-3.5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#D6B779] shadow-[0_8px_24px_rgba(17,18,46,0.24)] backdrop-blur-sm transition-colors hover:border-[#D90D29] hover:bg-[#D90D29] hover:text-white cursor-pointer"
-      >
-        <Snowflake className={`h-3.5 w-3.5 ${enabled ? 'animate-spin [animation-duration:9s]' : 'opacity-60'}`} />
-        <span className="hidden sm:inline">{enabled ? 'Snow On' : 'Snow Off'}</span>
-      </button>
-    </>
+    <div
+      aria-hidden="true"
+      className="mkavs-snow-layer pointer-events-none fixed inset-0 z-30 overflow-hidden"
+    >
+      {flakes.map((f) => (
+        <span
+          key={f.id}
+          className="mkavs-flake absolute top-[-14px] rounded-full"
+          style={{
+            width: `${f.size}px`,
+            height: `${f.size}px`,
+            left: `${f.left}%`,
+            opacity: f.opacity,
+            backgroundColor: f.layer === 2 ? '#FFFFFF' : '#E6EFF9',
+            boxShadow:
+              f.layer === 2
+                ? '0 0 8px rgba(255,255,255,0.85), 0 0 2px rgba(17,18,46,0.28)'
+                : '0 0 4px rgba(214,230,248,0.65), 0 0 1px rgba(17,18,46,0.22)',
+            filter: f.layer === 2 ? 'blur(0.4px)' : 'none',
+            animationDuration: `${f.duration}s`,
+            animationDelay: `${f.delay}s`,
+            '--mkavs-drift': `${f.drift}px`,
+          }}
+        />
+      ))}
+    </div>
   );
 }
 
