@@ -9,17 +9,16 @@ export const leadSchema = z.object({
     .string()
     .trim()
     .min(7, 'Please enter a valid phone or WhatsApp number.')
-    .max(30),
+    .max(30)
+    .optional()
+    .or(z.literal('')),
   hasDiscord: z.enum(['Yes', 'No']).optional(),
   projectType: z.string().trim().max(120).optional().or(z.literal('')),
   budgetTier: z.string().trim().max(120).optional().or(z.literal('')),
   timeline: z.string().trim().max(80).optional().or(z.literal('')),
   referral: z.string().trim().max(160).optional().or(z.literal('')),
-  description: z
-    .string()
-    .trim()
-    .min(10, 'Please share a short summary of your project or enquiry (at least 10 characters).')
-    .max(4000),
+  description: z.string().trim().max(4000).optional().or(z.literal('')),
+  subscribeUpdates: z.boolean().optional(),
   // Hidden spam honeypot field — real users leave it empty.
   website: z.string().max(200).optional().or(z.literal('')),
 });

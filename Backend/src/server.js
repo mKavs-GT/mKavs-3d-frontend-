@@ -48,5 +48,5 @@ app.use((err, _req, res, _next) => {
 });
 
 app.listen(env.port, () => {
-  console.log(`mKavs Backend running on http://localhost:${env.port}`);
+  console.log(`mKavs 3D Backend running on http://localhost:${env.port}`);
 });

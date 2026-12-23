@@ -1,4 +1,4 @@
-﻿    :root {
+    :root {
       --bg: #11122E;
       --bg-deep: #04081a;
       --red: #D90D29;
@@ -2634,4 +2634,185 @@
       background: #11122E;
       color: #fff;
       padding: 24px 28px;
+    }
+
+    /* =====================================================================
+       mKavs Wolf Zoom-In Preloader (1.4s enter/bar fill + 1.4s zoom reveal)
+       ===================================================================== */
+    .mkavs-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #ffffff;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+
+    .mkavs-preloader.is-zooming {
+      pointer-events: none;
+      animation: mkavsPreloaderCurtain 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+    }
+
+    .mkavs-preloader-mark {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: 50% 58%;
+      will-change: transform, opacity;
+      animation: mkavsWolfEnter 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .mkavs-preloader.is-zooming .mkavs-preloader-mark {
+      animation:
+        mkavsWolfZoom 1.35s cubic-bezier(0.66, 0, 0.24, 1) forwards,
+        mkavsWolfZoomFade 1.28s linear forwards;
+    }
+
+    .mkavs-preloader-mark img {
+      width: 260px;
+      height: 260px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+
+    .mkavs-preloader-meta {
+      position: relative;
+      z-index: 2;
+      margin-top: 24px;
+      width: 210px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: mkavsMetaEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+    }
+
+    .mkavs-preloader.is-zooming .mkavs-preloader-meta {
+      animation: mkavsMetaExit 0.22s ease forwards;
+    }
+
+    .mkavs-preloader-track {
+      width: 100%;
+      height: 2px;
+      overflow: hidden;
+      background: rgba(17, 18, 46, 0.12);
+    }
+
+    .mkavs-preloader-bar {
+      width: 100%;
+      height: 100%;
+      background: #D90D29;
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: mkavsBarFill 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .mkavs-preloader-label {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #11122E;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 640px) {
+      .mkavs-preloader-mark img {
+        width: 340px;
+        height: 340px;
+      }
+
+      .mkavs-preloader-meta {
+        width: 260px;
+      }
+    }
+
+    @keyframes mkavsWolfEnter {
+      from {
+        opacity: 0;
+        transform: scale(0.86);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1.04);
+      }
+    }
+
+    @keyframes mkavsWolfZoom {
+      from {
+        transform: scale(1.04);
+      }
+      to {
+        transform: scale(18);
+      }
+    }
+
+    @keyframes mkavsWolfZoomFade {
+      0% {
+        opacity: 1;
+      }
+      56% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes mkavsMetaEnter {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes mkavsMetaExit {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+    }
+
+    @keyframes mkavsBarFill {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    @keyframes mkavsPreloaderCurtain {
+      from {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mkavs-preloader {
+        display: none !important;
+      }
     }

@@ -1,6 +1,6 @@
 import 'dotenv/config';
 
-const rawOrigins = process.env.CORS_ORIGIN || 'http://localhost:5173';
+const rawOrigins = process.env.CORS_ORIGIN || 'http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173';
 
 export const env = {
   port: Number(process.env.PORT) || 4000,

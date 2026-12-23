@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 
 <head>
@@ -21,6 +21,53 @@
 </head>
 
 <body>
+  <!-- mKavs Wolf Zoom-In Preloader (1.4s enter/bar fill + 1.4s zoom reveal) -->
+  <div id="mkavsPreloader" class="mkavs-preloader" role="status" aria-label="Loading mKavs Global Tech">
+    <div class="mkavs-preloader-mark">
+      <img src="./assets/preloader-wolf.png" alt="mKavs emblem" draggable="false">
+    </div>
+    <div class="mkavs-preloader-meta">
+      <div class="mkavs-preloader-track">
+        <div class="mkavs-preloader-bar"></div>
+      </div>
+      <span class="mkavs-preloader-label">From Vision To Visibility</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var el = document.getElementById('mkavsPreloader');
+      if (!el) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.remove();
+        return;
+      }
+      var prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      var zooming = false;
+      var zoomTimer;
+      var doneTimer;
+
+      function startZoom() {
+        if (zooming) return;
+        zooming = true;
+        window.clearTimeout(zoomTimer);
+        el.classList.add('is-zooming');
+        doneTimer = window.setTimeout(function () {
+          document.body.style.overflow = prevOverflow;
+          el.remove();
+        }, 1400);
+      }
+
+      el.addEventListener('click', startZoom);
+      zoomTimer = window.setTimeout(startZoom, 1400);
+      window.addEventListener('beforeunload', function () {
+        window.clearTimeout(zoomTimer);
+        window.clearTimeout(doneTimer);
+        document.body.style.overflow = prevOverflow;
+      });
+    })();
+  </script>
+
   <div class="scroll-track" aria-label="Scroll to transition from Hero to Services">
     <div class="viewport">
 
@@ -585,6 +632,7 @@
           </div>
 
           <form class="mf-form" id="contactForm">
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
             <span class="mf-group-label">Name (required)</span>
             <div class="mf-row-2">
               <div class="mf-field">

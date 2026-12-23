@@ -763,7 +763,9 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
-  const initialDpr = Math.min(window.devicePixelRatio || 1, 2);
+  const initialW = host.clientWidth;
+  const initialH = Math.max(1, host.clientHeight);
+  const initialDpr = Math.min(window.devicePixelRatio || 1, initialW < 768 || initialW / initialH < 1.05 ? 1.5 : 2);
   renderer.setPixelRatio(initialDpr);
   renderer.setSize(host.clientWidth, host.clientHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -803,7 +805,7 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
     }
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, w < 768 || aspect < 1.05 ? 1.5 : 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h);
   }
@@ -823,7 +825,7 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
   const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
   keyLight.position.set(-4.2, 8.5, 6.2);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.mapSize.set(512, 512);
   keyLight.shadow.camera.near = 2;
   keyLight.shadow.camera.far = 22;
   keyLight.shadow.camera.left = -4.5;
@@ -831,7 +833,7 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
   keyLight.shadow.camera.top = 5.5;
   keyLight.shadow.camera.bottom = -4.5;
   keyLight.shadow.bias = -0.0005;
-  keyLight.shadow.radius = 4;
+  keyLight.shadow.radius = 3;
   scene.add(keyLight);
 
   // Cursor-tracked travelling studio glint light (clean, controlled — no glow blowout!)
@@ -935,21 +937,19 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
     roughness: 0.78,
   });
 
-  // 7. Clear refractive glass (collar damper sight ring)
+  // 7. Single-pass clear optical glass (collar damper sight ring — avoids double-rendering the whole scene)
   const matClearGlass = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff,
+    color: 0xeef5fb,
     metalness: 0.0,
     roughness: 0.04,
-    transmission: 0.95,
     transparent: true,
-    thickness: 0.42,
+    opacity: 0.34,
+    depthWrite: false,
     ior: 1.52,
-    attenuationColor: new THREE.Color('#eef4f8'),
-    attenuationDistance: 1.8,
-    reflectivity: 0.95,
+    reflectivity: 1.0,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.03,
-    envMapIntensity: 1.6,
+    clearcoatRoughness: 0.025,
+    envMapIntensity: 2.0,
   });
 
   // 8. Glossy obsidian black glass (central MKAVS object core)
@@ -1440,26 +1440,32 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
   const prize = new THREE.Group();
   scene.add(prize);
 
-  // Instant clean fallback enamel material before 2D logo finishes decoding
+  // Instant clean fallback enamel material with all map slots populated so shader compiles ONCE
+  const makeSolidTex = (r, g, b) => {
+    const [c, ctx] = makeCanvas(1, 1);
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.fillRect(0, 0, 1, 1);
+    return new THREE.CanvasTexture(c);
+  };
+  const initColorTex = makeSolidTex(200, 23, 51);
+  initColorTex.colorSpace = THREE.SRGBColorSpace;
   const matMedallionFace = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
-    metalness: 0.45,
-    roughness: 0.22,
+    map: initColorTex,
+    bumpMap: makeSolidTex(128, 128, 128),
+    bumpScale: 0.022,
+    roughnessMap: makeSolidTex(66, 66, 66),
+    metalnessMap: makeSolidTex(72, 72, 72),
+    metalness: 1.0,
+    roughness: 1.0,
     clearcoat: 0.45,
     clearcoatRoughness: 0.12,
     envMapIntensity: 0.48,
   });
-  // Initial deep crimson fill until image maps load
-  const [initC, initCtx] = makeCanvas(64, 64);
-  initCtx.fillStyle = '#c81733';
-  initCtx.fillRect(0, 0, 64, 64);
-  const initTex = new THREE.CanvasTexture(initC);
-  initTex.colorSpace = THREE.SRGBColorSpace;
-  matMedallionFace.map = initTex;
 
   // Build embossed color, bump, metalness & roughness maps from the 2D logo
   function applyLogoMapsFromImage(img) {
-    const size = 1024;
+    const size = 512;
     const [srcC, srcCtx] = makeCanvas(size, size);
     srcCtx.fillStyle = '#c81733';
     srcCtx.fillRect(0, 0, size, size);
@@ -1537,12 +1543,8 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
 
     matMedallionFace.map = colorMap;
     matMedallionFace.bumpMap = bumpMap;
-    matMedallionFace.bumpScale = 0.022;
     matMedallionFace.roughnessMap = roughnessMap;
     matMedallionFace.metalnessMap = metalnessMap;
-    matMedallionFace.metalness = 1.0;
-    matMedallionFace.roughness = 1.0;
-    matMedallionFace.needsUpdate = true;
   }
 
   const logoImg = new Image();
@@ -1650,7 +1652,8 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
 
   // Smooth zero-bounce intro descent from top edge
   const INTRO_START_Y = 4.6;
-  const INTRO_DURATION = 1.15;
+  const INTRO_DURATION = 1.35;
+  let preloaderEl = document.getElementById('mkavsPreloader');
   let introProgress = reducedMotion ? 1 : 0;
   let introOffsetY = reducedMotion ? 0 : INTRO_START_Y;
   let introSettled = Boolean(reducedMotion);
@@ -1849,10 +1852,20 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
     xCarriage.scale.setScalar(clawScale);
     prize.scale.setScalar(pageDropState === 'held' ? clawScale : Math.min(prize.scale.x, clawScale));
 
+    // Only pause rendering while the preloader is still solid opaque white;
+    // start the hydraulic descent as soon as .is-zooming begins so it glides in with the reveal!
+    if (preloaderEl && !preloaderEl.isConnected) {
+      preloaderEl = null;
+    }
+    const preloaderBlocking =
+      Boolean(preloaderEl) && !preloaderEl.classList.contains('is-zooming') && !reducedMotion;
+
     // 0. Smooth zero-bounce hydraulic intro descent from top
     if (!introSettled) {
-      introProgress = Math.min(1, introProgress + dt / INTRO_DURATION);
-      const easeOut = 1 - Math.pow(1 - introProgress, 4);
+      if (!preloaderBlocking) {
+        introProgress = Math.min(1, introProgress + dt / INTRO_DURATION);
+      }
+      const easeOut = 1 - Math.pow(1 - introProgress, 3);
       introOffsetY = INTRO_START_Y * (1 - easeOut);
       if (introProgress >= 1) {
         introOffsetY = 0;
@@ -2314,9 +2327,24 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
       posAttr.needsUpdate = true;
     }
 
+    // Skip redundant WebGL renders while the opaque wolf preloader is still solid white
+    if (preloaderBlocking) {
+      return;
+    }
+
     // Render directly with full native DPR antialiasing (zero bloom, halo, blur, or chromatic aberration!)
     renderer.render(scene, camera);
   }
+
+  // Pre-compile all PBR/PMREM/shadow shaders and upload textures during init behind the preloader
+  xCarriage.updateMatrixWorld(true);
+  clawHead.updateMatrixWorld(true);
+  worldClawCenter.set(0, CLAW_GRIP_LOCAL_Y, 0).applyMatrix4(clawHead.matrixWorld);
+  prizePos.copy(worldClawCenter);
+  prize.position.copy(prizePos);
+  renderer.compile(scene, camera);
+  renderer.render(scene, camera);
+  clock.getDelta();
 
   startLoop();
   return { setSlideProgress };

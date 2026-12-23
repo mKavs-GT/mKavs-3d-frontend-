@@ -53,15 +53,23 @@ router.post('/', leadLimiter, async (req, res, next) => {
         name: data.name,
         company: data.company || null,
         email: data.email,
-        phone: data.phone,
+        phone: data.phone || null,
         hasDiscord: data.hasDiscord ? data.hasDiscord === 'Yes' : null,
         projectType: data.projectType || null,
         budgetTier: data.budgetTier || null,
         timeline: data.timeline || null,
         referral: data.referral || null,
-        description: data.description,
+        description: data.description || 'General enquiry from 3D website.',
       },
     });
+
+    if (data.subscribeUpdates) {
+      await prisma.newsletterSubscriber.upsert({
+        where: { email: data.email },
+        update: { status: 'active' },
+        create: { email: data.email, status: 'active' },
+      });
+    }
 
     // Non-blocking notification (email / Discord)
     notifyNewLead(lead).catch((err) => console.error('[leads] notify error:', err));

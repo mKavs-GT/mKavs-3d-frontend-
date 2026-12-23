@@ -31,7 +31,7 @@ model Lead {
   name        String
   company     String?
   email       String
-  phone       String
+  phone       String?
   hasDiscord  Boolean?
   projectType String?
   budgetTier  String?

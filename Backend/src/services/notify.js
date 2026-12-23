@@ -30,7 +30,7 @@ export async function notifyNewLead(lead) {
               <tr><td style="padding:6px 0;font-weight:600;width:140px">Name</td><td>${escapeHtml(lead.name)}</td></tr>
               <tr><td style="padding:6px 0;font-weight:600">Company</td><td>${escapeHtml(lead.company || '—')}</td></tr>
               <tr><td style="padding:6px 0;font-weight:600">Email</td><td>${escapeHtml(lead.email)}</td></tr>
-              <tr><td style="padding:6px 0;font-weight:600">Phone</td><td>${escapeHtml(lead.phone)}</td></tr>
+              <tr><td style="padding:6px 0;font-weight:600">Phone</td><td>${escapeHtml(lead.phone || '—')}</td></tr>
               <tr><td style="padding:6px 0;font-weight:600">Discord</td><td>${lead.hasDiscord === null ? '—' : lead.hasDiscord ? 'Yes' : 'No'}</td></tr>
               <tr><td style="padding:6px 0;font-weight:600">Project Type</td><td>${escapeHtml(lead.projectType || '—')}</td></tr>
               <tr><td style="padding:6px 0;font-weight:600">Budget Tier</td><td>${escapeHtml(lead.budgetTier || '—')}</td></tr>
@@ -59,12 +59,12 @@ export async function notifyNewLead(lead) {
                 { name: 'Name', value: lead.name, inline: true },
                 { name: 'Company', value: lead.company || '—', inline: true },
                 { name: 'Email', value: lead.email, inline: true },
-                { name: 'Phone / WhatsApp', value: lead.phone, inline: true },
+                { name: 'Phone / WhatsApp', value: lead.phone || '—', inline: true },
                 { name: 'Project Type', value: lead.projectType || '—', inline: true },
                 { name: 'Budget Tier', value: lead.budgetTier || '—', inline: true },
                 { name: 'Timeline', value: lead.timeline || '—', inline: true },
                 { name: 'Uses Discord', value: lead.hasDiscord === null ? '—' : lead.hasDiscord ? 'Yes' : 'No', inline: true },
-                { name: 'Brief', value: lead.description.slice(0, 1024) },
+                { name: 'Brief', value: (lead.description || '—').slice(0, 1024) },
               ],
               timestamp: new Date().toISOString(),
             },
