@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#11122E">
+  <meta name="description" content="mKavs Global Tech Services — Web & App Development, AI Solutions, Business Automation, UI/UX, Branding, Cloud & DevOps, Cybersecurity, and Enterprise Technology.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Services — mKavs Global Tech">
+  <meta property="og:description" content="One ecosystem covering build, brand, AI, and growth.">
+  <meta property="og:image" content="./assets/mkavs-logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="./assets/mkavs-logo.png">
+  <title>Services — mKavs Global Tech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/main.css">
+  <style>
+    html, body { height: auto; overflow-y: auto; background: #fff; color: #11122E; }
+    .subpage-wrap { min-height: 100vh; }
+    .subpage-top-nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 18px clamp(20px, 4.5vw, 68px); background: #0B0C20; border-bottom: 1px solid rgba(255,255,255,.1);
+      position: sticky; top: 0; z-index: 40;
+    }
+    .subpage-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+    .subpage-brand img { height: 24px; width: auto; }
+    .subpage-links { display: flex; align-items: center; gap: 22px; font-size: 13px; font-weight: 600; }
+    .subpage-links a { color: rgba(255,255,255,.78); text-decoration: none; }
+    .subpage-links a:hover, .subpage-links a.active { color: #fff; }
+    @media (max-width: 720px) { .subpage-links { gap: 12px; font-size: 12px; } }
+    .catalog-page-hero { position: relative; overflow: hidden; }
+    .catalog-page-hero .catalog-page-inner { position: relative; z-index: 3; }
+    .catalog-page-hero .catalog-title,
+    .catalog-page-hero .catalog-sub { max-width: 620px; }
+    .hero-claw-stage {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(46%, 560px);
+      z-index: 1;
+      pointer-events: auto;
+    }
+    .hero-claw-stage canvas { display: block; width: 100%; height: 100%; }
+    @media (max-width: 900px) {
+      .hero-claw-stage { opacity: .28; width: 65%; pointer-events: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="subpage-top-nav" aria-label="Primary navigation">
+    <a href="./index.html" class="subpage-brand">
+      <img src="./assets/mkavs-logo.png" alt="mKavs emblem">
+      <img src="./assets/text%20logo.png" alt="mKavs" style="height:18px">
+    </a>
+    <div class="subpage-links">
+      <a href="./index.html">Home</a>
+      <a href="./services.html" class="active">Services</a>
+      <a href="./work.html">Our Work</a>
+      <a href="./about.html">About us</a>
+      <button type="button" class="btn btn-red" data-open-modal="true" style="padding:8px 16px;font-size:12px;">Contact us</button>
+    </div>
+  </nav>
+
+  <main class="subpage-wrap" id="servicesRoot"></main>
+
+  <footer class="site-footer" aria-label="Footer">
+    <div class="ft-main">
+      <div>
+        <div class="ft-brand-lockup">
+          <img src="./assets/mkavs-logo.png" alt="mKavs emblem" class="ft-mark">
+          <img src="./assets/text%20logo.png" alt="mKavs" class="ft-word">
+        </div>
+        <h2 class="ft-name">mKavs Global Tech</h2>
+        <p class="ft-desc">Your scalable high-tech partner for business. Design, technology, marketing, and automation unified under one roof.</p>
+        <p class="ft-tagline">From Vision To Visibility</p>
+      </div>
+      <div>
+        <h3 class="ft-col-title">Navigation</h3>
+        <ul class="ft-links">
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./services.html">Services</a></li>
+          <li><a href="./work.html">Our Work</a></li>
+          <li><a href="./about.html">About us</a></li>
+          <li><a href="./index.html#faqs">FAQs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="ft-col-title">Start a Conversation</h3>
+        <ul class="ft-links">
+          <li><a href="mailto:support@mkavs.com">support@mkavs.com</a></li>
+          <li><a href="tel:+919019099314">+91 90190 99314</a></li>
+          <li><a href="https://wa.me/919019099314" target="_blank" rel="noopener noreferrer">WhatsApp Direct ↗</a></li>
+        </ul>
+        <div class="ft-cta-wrap">
+          <button type="button" class="btn btn-red" data-open-modal="true">Book a free call</button>
+        </div>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>© 2026 mKavs Global Tech. All rights reserved.</span>
+      <button type="button" class="ft-top-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">Back to Top ↑</button>
+    </div>
+  </footer>
+
+  <!-- Contact Modal -->
+  <div class="modal" id="contactModal" role="dialog" aria-modal="true" aria-label="Contact us" inert>
+    <div class="modal-claw-rig">
+      <div class="modal-card">
+        <button type="button" class="modal-close" id="closeModal" aria-label="Close">×</button>
+        <h2 class="mf-hero-title">Contact us</h2>
+        <div class="mf-grid">
+          <div class="mf-info">
+            <div><strong>mKavs Global Tech</strong>Bengaluru, India · Remote Worldwide</div>
+            <div><strong>Office hours</strong>Monday – Friday<br>10 AM – 6 PM IST</div>
+          </div>
+          <form class="mf-form" id="contactForm">
+            <span class="mf-group-label">Name (required)</span>
+            <div class="mf-row-2">
+              <div class="mf-field"><label for="mfFirst">First Name</label><input id="mfFirst" type="text" required name="firstName" autocomplete="given-name"></div>
+              <div class="mf-field"><label for="mfLast">Last Name</label><input id="mfLast" type="text" required name="lastName" autocomplete="family-name"></div>
+            </div>
+            <div class="mf-field">
+              <label for="mfService">Service</label>
+              <select id="mfService" name="service">
+                <option value="">Select a service</option>
+                <option value="Web Development">Web Development</option>
+                <option value="App Development">App Development</option>
+                <option value="UI/UX & Product Design">UI/UX &amp; Product Design</option>
+                <option value="Branding & Creative">Branding &amp; Creative</option>
+                <option value="Digital Marketing & SEO">Digital Marketing &amp; SEO</option>
+                <option value="AI Solutions">AI Solutions</option>
+                <option value="Business Automation">Business Automation</option>
+                <option value="CRM & ERP Solutions">CRM &amp; ERP Solutions</option>
+                <option value="Cloud & DevOps">Cloud &amp; DevOps</option>
+                <option value="Cybersecurity">Cybersecurity</option>
+                <option value="Enterprise Technology">Enterprise Technology</option>
+              </select>
+            </div>
+            <div class="mf-field"><label for="mfEmail">Email (required)</label><input id="mfEmail" type="email" required name="email" autocomplete="email"></div>
+            <label class="mf-check"><input type="checkbox" name="updates"><span>Sign up for news and updates</span></label>
+            <div class="mf-field"><label for="mfDesc">Project description</label><textarea id="mfDesc" name="message" rows="2"></textarea></div>
+            <div class="mf-submit-row">
+              <button type="submit" class="mf-submit">Submit</button>
+              <div class="modal-status" id="formStatus" aria-live="polite"></div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { SERVICE_PILLARS, SERVICES_DETAIL } from './catalog-data.js';
+    import { initContactForm } from './contact-form.js';
+
+    initContactForm();
+
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const root = document.querySelector('#servicesRoot');
+    const modal = document.querySelector('#contactModal');
+    const closeBtn = document.querySelector('#closeModal');
+
+    function openModal(prefillService) {
+      if (prefillService) {
+        const sel = document.querySelector('#mfService');
+        if (sel) sel.value = prefillService;
+      }
+      modal.inert = false;
+      modal.classList.add('open');
+      closeBtn.focus();
+    }
+    const closeModal = () => { modal.classList.remove('open'); modal.inert = true; };
+    document.querySelectorAll('[data-open-modal="true"]').forEach((b) => b.addEventListener('click', () => openModal()));
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    function render() {
+      const slug = new URLSearchParams(location.search).get('slug');
+      if (slug) {
+        const srv = SERVICES_DETAIL.find((s) => s.slug === slug);
+        if (srv) {
+          document.title = `${srv.name} — mKavs Global Tech`;
+          root.innerHTML = `
+            <header class="catalog-page-hero">
+              <div class="catalog-page-inner">
+                <div class="catalog-hero-top">
+                  <a href="./services.html" class="catalog-detail-back" style="text-decoration:none;">← Back to all 7 pillars</a>
+                  <a href="./index.html" class="catalog-close" style="text-decoration:none;">← Back to 3D Home</a>
+                </div>
+                <span class="catalog-kicker">${esc(srv.eyebrow)}</span>
+                <h1 class="catalog-title">${esc(srv.name)}</h1>
+                <p class="catalog-sub" style="color:#fff;font-weight:600;">${esc(srv.heroHeadline)}</p>
+                <p class="catalog-sub">${esc(srv.heroCopy)}</p>
+              </div>
+            </header>
+            <div class="catalog-body-wrap">
+              <div class="catalog-page-inner">
+                <div class="catalog-detail-box" style="margin-top:28px;">
+                  <h4>What It Is</h4>
+                  <p style="margin:0;font-size:15px;line-height:1.65;color:#11122E;">${esc(srv.whatItIs)}</p>
+                  <div class="catalog-tags" style="margin-top:14px;">${srv.technologies.map((t) => `<span class="catalog-tag">${esc(t)}</span>`).join('')}</div>
+                </div>
+                <div class="catalog-detail-cols">
+                  <div class="catalog-detail-box"><h4>Problems Solved</h4><ul>${srv.problemsSolved.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>
+                  <div class="catalog-detail-box"><h4>Key Deliverables</h4><ul>${srv.deliverables.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></div>
+                  <div class="catalog-detail-box"><h4>Delivery Process</h4><ol>${srv.process.map((st) => `<li>${esc(st)}</li>`).join('')}</ol></div>
+                </div>
+                <div class="catalog-cta-bar">
+                  <div><strong style="font-size:18px;">Ready to scope ${esc(srv.name)}?</strong><p style="margin:4px 0 0;font-size:13.5px;color:rgba(255,255,255,.76);">Book a free consultation with the mKavs team.</p></div>
+                  <button type="button" class="btn btn-red" id="bookSrvBtn">Book a free call</button>
+                </div>
+              </div>
+            </div>`;
+          document.querySelector('#bookSrvBtn')?.addEventListener('click', () => openModal(srv.name));
+          return;
+        }
+      }
+
+      document.title = 'Services — mKavs Global Tech';
+      root.innerHTML = `
+        <header class="catalog-page-hero">
+          <div class="hero-claw-stage" id="heroClawStage" aria-hidden="true"></div>
+          <div class="catalog-page-inner">
+            <div class="catalog-hero-top">
+              <a href="./index.html" class="catalog-close" style="text-decoration:none;">← Back to 3D Home</a>
+            </div>
+            <h1 class="catalog-title">One ecosystem covering build, brand, AI, and growth.</h1>
+            <p class="catalog-sub">Every technical capability is framed around a concrete business outcome — faster interfaces, cleaner operations, stronger search visibility, and durable architecture.</p>
+          </div>
+        </header>
+        <div class="catalog-body-wrap">
+          <div class="catalog-page-inner" style="padding-top:28px;">
+            <div class="catalog-pillars">
+              ${SERVICE_PILLARS.map((p) => `
+                <article class="catalog-pillar-card" id="${esc(p.id)}">
+                  <div class="catalog-pillar-head">
+                    <span class="catalog-pillar-idx">${esc(p.index)}</span>
+                    <h2 class="catalog-pillar-title">${esc(p.title)}</h2>
+                  </div>
+                  <p class="catalog-pillar-tagline">${esc(p.tagline)}</p>
+                  <p class="catalog-pillar-desc">${esc(p.description)}</p>
+                  <div class="catalog-tags">${p.capabilities.map((c) => `<span class="catalog-tag">${esc(c)}</span>`).join('')}</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+                    ${p.services.map((s) => `<a href="./services.html?slug=${encodeURIComponent(s.slug)}" class="btn btn-red" style="padding:8px 14px;font-size:12px;text-decoration:none;">${esc(s.name)} →</a>`).join('')}
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    render();
+    import('./scene.js')
+      .then(({ initClawScene }) => {
+        const host = document.querySelector('#heroClawStage');
+        if (host) initClawScene({ host, statusEl: null, hintEl: null, soundBtn: null });
+      })
+      .catch((err) => console.error('Services hero claw failed:', err));
+  </script>
+</body>
+
+</html>
