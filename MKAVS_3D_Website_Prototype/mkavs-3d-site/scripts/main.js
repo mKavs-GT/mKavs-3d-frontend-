@@ -1,4 +1,4 @@
-﻿    import { initClawScene } from '../scene.js';
+    import { initClawScene } from '../scene.js';
     import { SERVICE_PILLARS, SERVICES_DETAIL, PROJECTS } from '../catalog-data.js';
 
     const heroSlide = document.querySelector('#home');
@@ -156,13 +156,15 @@
       }
     }
 
-    function goToSlide(target) {
+    function goToSlide(target, { instant = false } = {}) {
       const clamped = Math.max(0, Math.min(4, target));
       const now = performance.now();
-      if (animating && animTo === clamped) return;
-      if (!animating && currentSlide === clamped) return;
-      if (now - lastTriggerAt < 250) return;
-      lastTriggerAt = now;
+      if (!instant) {
+        if (animating && animTo === clamped) return;
+        if (!animating && currentSlide === clamped) return;
+        if (now - lastTriggerAt < 250) return;
+        lastTriggerAt = now;
+      }
 
       const prevSlide = currentSlide;
       if (clamped === 3) {
@@ -172,7 +174,7 @@
         faqSlide.scrollTop = 0;
       }
 
-      if (clamped < 2) {
+      if (clamped < 2 || (instant && clamped === 2)) {
         workTargetPx = 0;
         workScrollPx = 0;
         applyWorkTrack();
@@ -184,7 +186,7 @@
       }
 
       updateSlideAccessibility(clamped);
-      if (prefersReducedMotion()) {
+      if (instant || prefersReducedMotion()) {
         animating = false;
         currentSlide = clamped;
         slideProgress = clamped;
@@ -524,10 +526,26 @@
       el.addEventListener('click', () => goToSlide(Number(el.dataset.jump)));
     });
     document.querySelectorAll('[data-drawer-jump]').forEach((el) => {
-      el.addEventListener('click', () => {
-        closeDrawer(servicesDrawer);
-        closeDrawer(portfolioDrawer);
-        goToSlide(Number(el.dataset.drawerJump));
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetSlide = Number(el.dataset.drawerJump);
+        if (targetSlide === 0 && window.location.hash && window.location.hash !== '#home') {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        // Jump immediately to the target slide before hiding the drawer so it starts right on that page
+        goToSlide(targetSlide, { instant: true });
+        if (isServicesOpen()) {
+          servicesDrawer.classList.remove('open');
+          servicesDrawer.inert = true;
+          servicesDrawer.scrollTop = 0;
+          lastServiceTrigger = null;
+        }
+        if (isPortfolioOpen()) {
+          portfolioDrawer.classList.remove('open');
+          portfolioDrawer.inert = true;
+          portfolioDrawer.scrollTop = 0;
+          lastPortfolioTrigger = null;
+        }
       });
     });
     document.querySelectorAll('[data-drawer-top]').forEach((el) => {
@@ -979,7 +997,7 @@
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || isModalOpen()) return;
       if (isServicesOpen()) {
         e.preventDefault();
         closeServicesDrawer();
