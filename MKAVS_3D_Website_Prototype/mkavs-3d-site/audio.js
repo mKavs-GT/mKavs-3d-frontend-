@@ -210,6 +210,42 @@ export function createClawAudio() {
     airGain.gain.setTargetAtTime(vNorm * 0.085 + hNorm * 0.02, now, 0.05);
   }
 
+  function unlock() {
+    ensureContext();
+  }
+
+  function playTing(gainLevel = 0.14) {
+    ensureContext();
+    if (!ctx || ctx.state === 'suspended') return;
+    const now = ctx.currentTime;
+
+    // Subtle metallic/glass coin "ting" (clean fundamental + shimmer overtone)
+    const fundamental = ctx.createOscillator();
+    const fg = ctx.createGain();
+    fundamental.type = 'sine';
+    fundamental.frequency.setValueAtTime(2620, now);
+    fundamental.frequency.exponentialRampToValueAtTime(2580, now + 0.32);
+    fg.gain.setValueAtTime(0.0001, now);
+    fg.gain.linearRampToValueAtTime(gainLevel, now + 0.004);
+    fg.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+    fundamental.connect(fg);
+    fg.connect(ctx.destination);
+    fundamental.start(now);
+    fundamental.stop(now + 0.36);
+
+    const overtone = ctx.createOscillator();
+    const og = ctx.createGain();
+    overtone.type = 'sine';
+    overtone.frequency.setValueAtTime(3940, now);
+    og.gain.setValueAtTime(0.0001, now);
+    og.gain.linearRampToValueAtTime(gainLevel * 0.38, now + 0.003);
+    og.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    overtone.connect(og);
+    og.connect(ctx.destination);
+    overtone.start(now);
+    overtone.stop(now + 0.20);
+  }
+
   function dispose() {
     if (ctx) {
       ctx.close().catch(() => {});
@@ -220,10 +256,12 @@ export function createClawAudio() {
   return {
     isEnabled: () => enabled,
     setEnabled,
+    unlock,
     playClick,
     playLock,
     playBounce,
     playSpringTension,
+    playTing,
     updateMotion,
     dispose,
   };

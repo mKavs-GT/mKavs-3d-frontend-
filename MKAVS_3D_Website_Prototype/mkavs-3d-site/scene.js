@@ -1680,7 +1680,46 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
     applyTiltDeg(rawTiltDeg);
   }
 
+  const isMobileMotionDevice = () =>
+    typeof window !== 'undefined' &&
+    (window.innerWidth <= 760 || 'ontouchstart' in window || navigator.maxTouchPoints > 0);
+
+  let motionBaseY = null;
+  let motionBaseZ = null;
+  let lastJerkAt = 0;
+
   function handleDeviceMotion(e) {
+    // 1. Mobile-only light vertical spring bounce when user jerks the phone up/down
+    if (isMobileMotionDevice() && !reducedMotion && introSettled && stage === 'idle' && smoothScroll < 0.35) {
+      const lin = e.acceleration;
+      let verticalJerk = 0;
+      if (lin && typeof lin.y === 'number' && typeof lin.z === 'number') {
+        verticalJerk = Math.abs(lin.y) >= Math.abs(lin.z) ? lin.y : lin.z;
+      } else {
+        const g = e.accelerationIncludingGravity;
+        if (g && typeof g.y === 'number' && typeof g.z === 'number') {
+          if (motionBaseY === null) {
+            motionBaseY = g.y;
+            motionBaseZ = g.z;
+          } else {
+            motionBaseY += (g.y - motionBaseY) * 0.22;
+            motionBaseZ += (g.z - motionBaseZ) * 0.22;
+          }
+          const dy = g.y - motionBaseY;
+          const dz = g.z - motionBaseZ;
+          verticalJerk = Math.abs(dy) >= Math.abs(dz) ? dy : dz;
+        }
+      }
+
+      const now = performance.now();
+      if (Math.abs(verticalJerk) > 1.8 && now - lastJerkAt > 90) {
+        lastJerkAt = now;
+        const impulse = Math.max(-1.6, Math.min(1.6, -verticalJerk * 0.22));
+        dropSpring.v = Math.max(-2.2, Math.min(2.2, dropSpring.v + impulse));
+      }
+    }
+
+    // 2. Fallback horizontal tilt if DeviceOrientation is unavailable
     if (hasOrientationReading) return;
     const g = e.accelerationIncludingGravity;
     if (!g || typeof g.x !== 'number') return;
@@ -1702,19 +1741,27 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
   }
 
   function enableTiltSensor() {
-    if (tiltListenerAttached || typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return;
-    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-      DeviceOrientationEvent.requestPermission()
-        .then((res) => {
-          if (res === 'granted') attachTiltListeners();
-        })
-        .catch(() => {});
-    } else {
+    if (tiltListenerAttached || typeof window === 'undefined') return;
+    const needsOrientPerm = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+    const needsMotionPerm = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
+
+    if (needsOrientPerm || needsMotionPerm) {
+      const reqs = [];
+      if (needsOrientPerm) reqs.push(DeviceOrientationEvent.requestPermission().catch(() => 'denied'));
+      if (needsMotionPerm) reqs.push(DeviceMotionEvent.requestPermission().catch(() => 'denied'));
+      Promise.all(reqs).then((results) => {
+        if (results.some((r) => r === 'granted')) attachTiltListeners();
+      });
+    } else if ('DeviceOrientationEvent' in window || 'DeviceMotionEvent' in window) {
       attachTiltListeners();
     }
   }
 
-  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+  const needsIOSMotionPerm =
+    (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') ||
+    (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function');
+
+  if (!needsIOSMotionPerm) {
     enableTiltSensor();
   } else {
     window.addEventListener('touchstart', enableTiltSensor, { once: true, passive: true });
@@ -1794,6 +1841,11 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
     },
     { passive: true }
   );
+  const unlockAudioOnce = () => audio.unlock();
+  window.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
+  window.addEventListener('touchstart', unlockAudioOnce, { passive: true });
+  window.addEventListener('keydown', unlockAudioOnce, { passive: true });
+
   window.addEventListener(
     'pointermove',
     (e) => {
@@ -2076,6 +2128,7 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
         prizeVelX = 0;
         prizeSpinVel = 1.3;
         audio.playClick(0.24, 1320);
+        audio.playTing(0.14);
       }
     } else if (smoothScroll < 0.25 && pageDropState !== 'held') {
       // Scrolling back up to Hero restores the medallion cleanly for replay
@@ -2229,6 +2282,7 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
           if (Math.abs(prizeVelY) > 0.45) {
             const impact = Math.min(1, Math.abs(prizeVelY) / 7.5);
             audio.playBounce(impact);
+            if (bounceCount === 0) audio.playTing(0.12);
             prizeVelY = -prizeVelY * (bounceCount === 0 ? 0.40 : 0.20);
             prizeSpinVel += (bounceCount === 0 ? 0.85 : -0.35);
             bounceCount++;
