@@ -272,7 +272,7 @@ export const SERVICES_DETAIL = [
     process: ['Workflow Mapping', 'Data & Guardrail Design', 'Prototype & Eval', 'Production Integration', 'Continuous Tuning'],
     faqs: [
       { q: 'Is our company data kept private?', a: 'Yes. We design architectures with strict scoping, API-tier zero-training defaults, minimal data retention, and role-based access.' },
-      { q: 'Can AI connect to WhatsApp, Discord, or our website?', a: 'Yes — we deploy assistants across web embeds, WhatsApp Business workflows, Discord servers, and internal dashboards.' },
+      { q: 'Can AI connect to WhatsApp or our website?', a: 'Yes — we deploy assistants across web embeds, WhatsApp Business workflows, and internal dashboards.' },
     ],
   },
   {
@@ -282,7 +282,7 @@ export const SERVICES_DETAIL = [
     eyebrow: 'AI, Automation & Data',
     heroHeadline: 'Eliminate manual copy-paste work across every department.',
     heroCopy:
-      'Connect forms, CRMs, billing, Slack/Discord alerts, and spreadsheets into clean automated pipelines that run quietly around the clock.',
+      'Connect forms, CRMs, billing, Slack alerts, and spreadsheets into clean automated pipelines that run quietly around the clock.',
     whatItIs:
       'End-to-end process mapping and workflow automation connecting sales, onboarding, support, reporting, and finance tools.',
     problemsSolved: [

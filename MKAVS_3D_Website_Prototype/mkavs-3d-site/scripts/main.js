@@ -984,8 +984,14 @@ servicesDrawer.addEventListener('click', (e) => {
   if (bookBtn) {
     const srvName = bookBtn.getAttribute('data-book-service');
     closeServicesDrawer();
-    const selectEl = document.querySelector('#mfService');
-    if (selectEl && srvName) selectEl.value = srvName;
+    if (mfServiceInput && srvName) {
+      mfServiceInput.value = srvName;
+      if (mfSelectVal) mfSelectVal.textContent = srvName;
+      mfSelectBtn?.classList.remove('is-placeholder');
+      mfSelectMenu?.querySelectorAll('li[role="option"]').forEach((li) => {
+        li.setAttribute('aria-selected', li.dataset.value === srvName ? 'true' : 'false');
+      });
+    }
     const modalTrigger = document.querySelector('[data-open-modal="true"]');
     if (modalTrigger) modalTrigger.click();
   }
