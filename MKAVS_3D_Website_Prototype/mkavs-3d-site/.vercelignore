@@ -1,1 +1,7 @@
 .vite/
+dist/
+src/
+node_modules/
+package-lock.json
+README.md
+*.log

@@ -17,6 +17,14 @@ python3 -m http.server 8000
 
 Open http://localhost:8000/
 
+## Deploy (Vercel / Static Hosting)
+- **Root Directory:** `MKAVS_3D_Website_Prototype/mkavs-3d-site` *(or leave blank — the repo-root `vercel.json` sets `outputDirectory` automatically)*
+- **Framework Preset:** Other (`framework: null`)
+- **Build Command:** *(none — static HTML + ES modules)*
+- **Output Directory:** `.` *(when using the subfolder as Root Directory)*
+- **Backend API URL:** Set `window.MKAVS_API_BASE` in `api-config.js` to your deployed Render backend URL (e.g. `https://mkavs-3d-backend.onrender.com`), with no trailing slash.
+- `vercel.json` configures security headers and cache rules; `.vercelignore` excludes unused `dist/` and `src/` folders.
+
 ## Architecture
 - `index.html` — Editorial layout, minimal HUD (`01 / IDLE` → `06 / SETTLE` live phase indicator, muted-by-default `SOUND: OFF` toggle), contact modal & form.
 - `scene.js` — Complete Three.js studio scene:
