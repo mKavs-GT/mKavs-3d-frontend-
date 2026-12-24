@@ -172,6 +172,33 @@ function stepTransition(now) {
   }
 }
 
+const SLIDE_PATHS = {
+  0: '/Home',
+  1: '/Services',
+  2: '/Work',
+  3: '/About',
+  4: '/FAQs',
+};
+
+function syncSlideUrl(slide) {
+  const targetPath = SLIDE_PATHS[slide];
+  if (!targetPath) return;
+  const nextUrl = targetPath + window.location.search;
+  if (window.location.pathname + window.location.search + window.location.hash !== nextUrl) {
+    history.replaceState(null, '', nextUrl);
+  }
+}
+
+function resolveInitialSlide() {
+  const hashMap = { '#home': 0, '#services': 1, '#work': 2, '#about': 3, '#faqs': 4 };
+  const hashKey = window.location.hash.toLowerCase();
+  if (hashKey in hashMap) return hashMap[hashKey];
+  const pathMap = { '/home': 0, '/services': 1, '/work': 2, '/about': 3, '/faqs': 4 };
+  const pathKey = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  if (pathKey in pathMap) return pathMap[pathKey];
+  return 0;
+}
+
 function goToSlide(target, { instant = false } = {}) {
   const clamped = Math.max(0, Math.min(4, target));
   const now = performance.now();
@@ -183,6 +210,7 @@ function goToSlide(target, { instant = false } = {}) {
   }
 
   const prevSlide = currentSlide;
+  syncSlideUrl(clamped);
   if (clamped === 3) {
     // Scrolling up from FAQs (slide 4) lands on the Built on Relationships panel at the bottom of slide 3
     aboutSlide.scrollTop = prevSlide === 4 ? aboutSlide.scrollHeight : 0;
@@ -232,12 +260,21 @@ function tickWorkTrack() {
 }
 requestAnimationFrame(tickWorkTrack);
 
-// Ensure initial state is locked on Hero (or requested hash)
-const initHashSlide = ({ '#services': 1, '#work': 2, '#about': 3, '#faqs': 4 })[window.location.hash] ?? 0;
+const isInitialContact =
+  window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/contact' ||
+  window.location.hash.toLowerCase() === '#contact';
+
+// Ensure initial state is locked on Hero (or requested route/hash)
+const initHashSlide = resolveInitialSlide();
 currentSlide = initHashSlide;
 slideProgress = initHashSlide;
 applyScrollLayout(initHashSlide);
 updateSlideAccessibility(initHashSlide);
+if (isInitialContact) {
+  history.replaceState(null, '', '/Contact' + window.location.search);
+} else {
+  syncSlideUrl(initHashSlide);
+}
 if (clawApi) clawApi.setSlideProgress(initHashSlide);
 
 const modal = document.querySelector('#contactModal');
@@ -598,9 +635,6 @@ document.querySelectorAll('[data-drawer-jump]').forEach((el) => {
   el.addEventListener('click', (e) => {
     e.preventDefault();
     const targetSlide = Number(el.dataset.drawerJump);
-    if (targetSlide === 0 && window.location.hash && window.location.hash !== '#home') {
-      history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
     // Jump immediately to the target slide before hiding the drawer so it starts right on that page
     goToSlide(targetSlide, { instant: true });
     if (isServicesOpen()) {
@@ -761,6 +795,7 @@ document.querySelectorAll('[data-go-work="true"]').forEach((el) => {
 const closeBtn = document.querySelector('#closeModal');
 const statusEl = document.querySelector('#formStatus');
 let lastFocusedEl = null;
+let urlBeforeModal = isInitialContact ? '/Home' + window.location.search : null;
 
 function getModalFocusables() {
   return Array.from(
@@ -768,15 +803,23 @@ function getModalFocusables() {
   ).filter((el) => !el.disabled && el.offsetParent !== null);
 }
 
+function openContactModal(triggerEl = null) {
+  closeMobileNav();
+  lastFocusedEl = triggerEl;
+  if (!isModalOpen()) {
+    urlBeforeModal = SLIDE_PATHS[currentSlide] + window.location.search;
+    history.replaceState(null, '', '/Contact' + window.location.search);
+  }
+  modal.inert = false;
+  modal.classList.add('open');
+  closeBtn.focus();
+}
+
 document.querySelectorAll('[data-open-modal="true"]').forEach((el) => {
   el.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    closeMobileNav();
-    lastFocusedEl = el;
-    modal.inert = false;
-    modal.classList.add('open');
-    closeBtn.focus();
+    openContactModal(el);
   });
 });
 
@@ -784,11 +827,22 @@ const closeModal = () => {
   if (!isModalOpen()) return;
   modal.classList.remove('open');
   modal.inert = true;
+  const restoreUrl = urlBeforeModal || (SLIDE_PATHS[currentSlide] + window.location.search);
+  urlBeforeModal = null;
+  if (window.location.pathname + window.location.search + window.location.hash !== restoreUrl) {
+    history.replaceState(null, '', restoreUrl);
+  }
   if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
     lastFocusedEl.focus();
   }
   lastFocusedEl = null;
 };
+
+if (isInitialContact) {
+  modal.inert = false;
+  modal.classList.add('open');
+  closeBtn.focus();
+}
 closeBtn.addEventListener('click', closeModal);
 modal.addEventListener('click', (e) => {
   if (e.target === modal) closeModal();
@@ -1109,7 +1163,7 @@ function renderPortfolioDrawer() {
             </div>
 
             <div style="margin-top:4px;">
-              <a href="./about.html" style="display:inline-flex;align-items:center;gap:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#fff;text-decoration:none;border-bottom:1.5px solid rgba(255,255,255,.6);padding-bottom:4px;">
+              <a href="/AboutUs" style="display:inline-flex;align-items:center;gap:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#fff;text-decoration:none;border-bottom:1.5px solid rgba(255,255,255,.6);padding-bottom:4px;">
                 LEARN MORE ABOUT US <span aria-hidden="true">→</span>
               </a>
             </div>

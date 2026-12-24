@@ -11,7 +11,7 @@
   <meta property="og:description" content="Selected builds, SaaS products, brand identities, and digital platforms engineered by mKavs.">
   <meta property="og:image" content="https://mkavs.com/assets/mkavs-logo.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="https://mkavs.com/work.html">
+  <link rel="canonical" href="https://mkavs.com/OurWork">
   <link rel="icon" type="image/png" href="./assets/mkavs-logo.png">
   <title>Our Work — mKavs Global Tech</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,15 +55,15 @@
 
 <body>
   <nav class="subpage-top-nav" aria-label="Primary navigation">
-    <a href="./index.html" class="subpage-brand">
+    <a href="/Home" class="subpage-brand">
       <img src="./assets/mkavs-logo.png" alt="mKavs emblem">
       <img src="./assets/text%20logo.png" alt="mKavs" style="height:18px">
     </a>
     <div class="subpage-links">
-      <a href="./index.html">Home</a>
-      <a href="./services.html">Services</a>
-      <a href="./work.html" class="active">Our Work</a>
-      <a href="./about.html">About us</a>
+      <a href="/Home">Home</a>
+      <a href="/ServicesCatalog">Services</a>
+      <a href="/OurWork" class="active">Our Work</a>
+      <a href="/AboutUs">About us</a>
       <button type="button" class="btn btn-red" data-open-modal="true" style="padding:8px 16px;font-size:12px;">Contact us</button>
     </div>
   </nav>
@@ -84,11 +84,11 @@
       <div>
         <h3 class="ft-col-title">Navigation</h3>
         <ul class="ft-links">
-          <li><a href="./index.html">Home</a></li>
-          <li><a href="./services.html">Services</a></li>
-          <li><a href="./work.html">Our Work</a></li>
-          <li><a href="./about.html">About us</a></li>
-          <li><a href="./index.html#faqs">FAQs</a></li>
+          <li><a href="/Home">Home</a></li>
+          <li><a href="/ServicesCatalog">Services</a></li>
+          <li><a href="/OurWork">Our Work</a></li>
+          <li><a href="/AboutUs">About us</a></li>
+          <li><a href="/FAQs">FAQs</a></li>
         </ul>
       </div>
       <div>
@@ -154,8 +154,13 @@
     const closeBtn = document.querySelector('#closeModal');
 
     let lastFocusedEl = null;
+    let urlBeforeModal = null;
     const openModal = (triggerEl = document.activeElement) => {
       lastFocusedEl = triggerEl;
+      if (!modal.classList.contains('open')) {
+        urlBeforeModal = '/OurWork' + window.location.search;
+        history.replaceState(null, '', '/Contact' + window.location.search);
+      }
       modal.inert = false;
       modal.classList.add('open');
       closeBtn.focus();
@@ -164,6 +169,9 @@
       if (!modal.classList.contains('open')) return;
       modal.classList.remove('open');
       modal.inert = true;
+      const restoreUrl = urlBeforeModal || ('/OurWork' + window.location.search);
+      urlBeforeModal = null;
+      history.replaceState(null, '', restoreUrl);
       if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
       lastFocusedEl = null;
     };
@@ -189,8 +197,8 @@
             <header class="catalog-page-hero">
               <div class="catalog-page-inner">
                 <div class="catalog-hero-top">
-                  <a href="./work.html" class="catalog-detail-back" style="text-decoration:none;">← Back to all projects</a>
-                  <a href="./index.html" class="catalog-close" style="text-decoration:none;">← Back to 3D Home</a>
+                  <a href="/OurWork" class="catalog-detail-back" style="text-decoration:none;">← Back to all projects</a>
+                  <a href="/Home" class="catalog-close" style="text-decoration:none;">← Back to 3D Home</a>
                 </div>
                 <span class="catalog-kicker">${esc(proj.category)} · ${esc(proj.year)}</span>
                 <h1 class="catalog-title">${esc(proj.title)}</h1>
@@ -241,7 +249,7 @@
           <div class="hero-claw-stage" id="heroClawStage" aria-hidden="true"></div>
           <div class="catalog-page-inner">
             <div class="catalog-hero-top">
-              <a href="./index.html" class="catalog-close" style="text-decoration:none;">← Back to 3D Home</a>
+              <a href="/Home" class="catalog-close" style="text-decoration:none;">← Back to 3D Home</a>
             </div>
             <h1 class="catalog-title">Systems, identities, and digital products built to last.</h1>
             <div class="catalog-jump-row" style="margin-top:18px;">
@@ -268,7 +276,7 @@
                       ${(p.tags || []).map((t) => `<span class="catalog-tag">${esc(t)}</span>`).join('')}
                     </div>
                     <div class="catalog-card-actions">
-                      <a href="./work.html?slug=${encodeURIComponent(p.slug)}" class="catalog-link-btn">CASE STUDY →</a>
+                      <a href="/OurWork?slug=${encodeURIComponent(p.slug)}" class="catalog-link-btn">CASE STUDY →</a>
                       ${p.liveUrl
                         ? `<a href="${esc(p.liveUrl)}" target="_blank" rel="noopener noreferrer" class="catalog-link-btn" style="color:var(--red);">LIVE ↗</a>`
                         : `<span class="catalog-tag">${esc(p.industry || '')}</span>`

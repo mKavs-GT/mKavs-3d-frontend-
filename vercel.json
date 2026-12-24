@@ -5,6 +5,32 @@
   "outputDirectory": "MKAVS_3D_Website_Prototype/mkavs-3d-site",
   "cleanUrls": false,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/index.html", "destination": "/Home", "permanent": true },
+    { "source": "/home", "destination": "/Home", "permanent": true },
+    { "source": "/services", "destination": "/Services", "permanent": true },
+    { "source": "/work", "destination": "/Work", "permanent": true },
+    { "source": "/about", "destination": "/About", "permanent": true },
+    { "source": "/faqs", "destination": "/FAQs", "permanent": true },
+    { "source": "/contact", "destination": "/Contact", "permanent": true },
+    { "source": "/about.html", "destination": "/AboutUs", "permanent": true },
+    { "source": "/aboutus", "destination": "/AboutUs", "permanent": true },
+    { "source": "/services.html", "destination": "/ServicesCatalog", "permanent": true },
+    { "source": "/servicescatalog", "destination": "/ServicesCatalog", "permanent": true },
+    { "source": "/work.html", "destination": "/OurWork", "permanent": true },
+    { "source": "/ourwork", "destination": "/OurWork", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/Home", "destination": "/index.html" },
+    { "source": "/Services", "destination": "/index.html" },
+    { "source": "/Work", "destination": "/index.html" },
+    { "source": "/About", "destination": "/index.html" },
+    { "source": "/FAQs", "destination": "/index.html" },
+    { "source": "/Contact", "destination": "/index.html" },
+    { "source": "/AboutUs", "destination": "/about.html" },
+    { "source": "/ServicesCatalog", "destination": "/services.html" },
+    { "source": "/OurWork", "destination": "/work.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
