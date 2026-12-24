@@ -7,11 +7,13 @@ export function initContactForm({ formSelector = '#contactForm', statusSelector 
   if (!form || !statusEl) return;
 
   const submitBtn = form.querySelector('button[type="submit"]');
-  const apiBase =
-    window.MKAVS_API_BASE ??
-    (location.hostname === 'localhost' || location.hostname === '127.0.0.1'
-      ? 'http://localhost:4000'
-      : '');
+  const isLocalHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  const configuredBase = String(window.MKAVS_API_BASE || '').trim();
+  const apiBase = (configuredBase || (isLocalHost ? 'http://localhost:4000' : '')).replace(/\/+$/, '');
+
+  if (!apiBase && !isLocalHost) {
+    console.warn('[contact-form] window.MKAVS_API_BASE is empty — set your deployed backend URL in api-config.js.');
+  }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

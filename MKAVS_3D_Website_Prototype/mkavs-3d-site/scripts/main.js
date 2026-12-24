@@ -1,5 +1,6 @@
     import { initClawScene } from '../scene.js';
     import { SERVICE_PILLARS, SERVICES_DETAIL, PROJECTS } from '../catalog-data.js';
+    import { initContactForm } from '../contact-form.js';
 
     const heroSlide = document.querySelector('#home');
     const servicesSlide = document.querySelector('#services');
@@ -628,7 +629,6 @@
       }
     });
 
-    import { initContactForm } from '../contact-form.js';
     initContactForm();
 
     // ---------- SUB-PAGES: ALL 11 SERVICES & PORTFOLIO ARCHIVE ----------
