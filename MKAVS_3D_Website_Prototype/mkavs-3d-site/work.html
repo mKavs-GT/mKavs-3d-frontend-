@@ -153,11 +153,29 @@
     const modal = document.querySelector('#contactModal');
     const closeBtn = document.querySelector('#closeModal');
 
-    const openModal = () => { modal.inert = false; modal.classList.add('open'); closeBtn.focus(); };
-    const closeModal = () => { modal.classList.remove('open'); modal.inert = true; };
-    document.querySelectorAll('[data-open-modal="true"]').forEach((b) => b.addEventListener('click', openModal));
+    let lastFocusedEl = null;
+    const openModal = (triggerEl = document.activeElement) => {
+      lastFocusedEl = triggerEl;
+      modal.inert = false;
+      modal.classList.add('open');
+      closeBtn.focus();
+    };
+    const closeModal = () => {
+      if (!modal.classList.contains('open')) return;
+      modal.classList.remove('open');
+      modal.inert = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
+      lastFocusedEl = null;
+    };
+    document.querySelectorAll('[data-open-modal="true"]').forEach((b) => b.addEventListener('click', () => openModal(b)));
     closeBtn.addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    window.addEventListener('keydown', (e) => {
+      if (modal.classList.contains('open') && e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+      }
+    });
 
     let activeFilter = 'All';
 
@@ -181,18 +199,35 @@
             </header>
             <div class="catalog-body-wrap">
               <div class="catalog-page-inner" style="padding-top:28px;">
+                ${proj.image ? `<img class="catalog-detail-img" src="${esc(proj.image)}" alt="${esc(proj.title)} preview">` : ''}
+                ${proj.results?.length ? `
+                  <div class="catalog-results-row">
+                    ${proj.results.map((r) => `
+                      <div class="catalog-result-stat">
+                        <strong>${esc(r.metric)}</strong>
+                        <span>${esc(r.label)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
                 <div class="catalog-detail-cols">
-                  <div class="catalog-detail-box"><h4>Problem</h4><p style="font-size:14px;line-height:1.65;color:#11122E;">${esc(proj.problem || proj.summary)}</p></div>
-                  <div class="catalog-detail-box"><h4>Solution</h4><p style="font-size:14px;line-height:1.65;color:#11122E;">${esc(proj.solution || '')}</p></div>
-                  <div class="catalog-detail-box"><h4>Tech Stack</h4><div class="catalog-tags">${(proj.stack || []).map((t) => `<span class="catalog-tag">${esc(t)}</span>`).join('')}</div></div>
+                  <div class="catalog-detail-box"><h4>Challenge</h4><p style="font-size:14px;line-height:1.65;color:#50556D;">${esc(proj.challenge || proj.summary)}</p></div>
+                  <div class="catalog-detail-box"><h4>Approach</h4><p style="font-size:14px;line-height:1.65;color:#50556D;">${esc(proj.approach || '')}</p></div>
+                  <div class="catalog-detail-box"><h4>Tech Stack</h4><div class="catalog-tags">${(proj.tech || []).map((t) => `<span class="catalog-tag">${esc(t)}</span>`).join('')}</div></div>
                 </div>
                 <div class="catalog-cta-bar">
-                  <div><strong style="font-size:18px;">Want to build something similar?</strong><p style="margin:4px 0 0;font-size:13.5px;color:rgba(255,255,255,.76);">Tell us about your project.</p></div>
-                  <button type="button" class="btn btn-red" id="bookWorkBtn">Book a free call</button>
+                  <div>
+                    <strong style="font-size:18px;">${proj.impact ? 'Impact' : 'Want to build something similar?'}</strong>
+                    <p style="margin:4px 0 0;font-size:13.5px;color:rgba(255,255,255,.76);">${esc(proj.impact || 'Tell us about your project.')}</p>
+                  </div>
+                  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    ${proj.liveUrl ? `<a class="btn btn-red" href="${esc(proj.liveUrl)}" target="_blank" rel="noopener noreferrer">Visit Live Site ↗</a>` : ''}
+                    <button type="button" class="btn btn-red" id="bookWorkBtn">Book a free call</button>
+                  </div>
                 </div>
               </div>
             </div>`;
-          document.querySelector('#bookWorkBtn')?.addEventListener('click', openModal);
+          document.querySelector('#bookWorkBtn')?.addEventListener('click', (e) => openModal(e.currentTarget));
           return;
         }
       }
@@ -210,23 +245,35 @@
             </div>
             <h1 class="catalog-title">Systems, identities, and digital products built to last.</h1>
             <div class="catalog-jump-row" style="margin-top:18px;">
-              ${categories.map((c) => `<button type="button" class="catalog-jump-pill ${c === activeFilter ? 'active' : ''}" data-filter="${esc(c)}">${esc(c)}</button>`).join('')}
+              ${categories.map((c) => `<button type="button" class="catalog-jump-pill ${c === activeFilter ? 'is-active' : ''}" data-filter="${esc(c)}">${esc(c)}</button>`).join('')}
             </div>
           </div>
         </header>
         <div class="catalog-body-wrap">
-          <div class="catalog-page-inner" style="padding-top:28px;">
-            <div class="catalog-pillars">
+          <div class="catalog-page-inner">
+            <div class="catalog-grid">
               ${filtered.map((p) => `
-                <article class="catalog-pillar-card">
-                  <div class="catalog-pillar-head">
-                    <span class="catalog-pillar-idx">${esc(p.year)}</span>
-                    <h2 class="catalog-pillar-title">${esc(p.title)}</h2>
+                <article class="catalog-card">
+                  <div class="catalog-card-thumb">
+                    ${p.image
+                      ? `<img src="${esc(p.image)}" alt="${esc(p.title)} preview" loading="lazy">`
+                      : `<div class="catalog-card-placeholder"><span>${esc(p.category)} · ${esc(p.year)}</span><strong>${esc(p.title)}</strong></div>`
+                    }
                   </div>
-                  <p class="catalog-pillar-tagline">${esc(p.category)}</p>
-                  <p class="catalog-pillar-desc">${esc(p.summary)}</p>
-                  <div style="margin-top:16px;">
-                    <a href="./work.html?slug=${encodeURIComponent(p.slug)}" class="btn btn-red" style="padding:8px 14px;font-size:12px;text-decoration:none;">View case study →</a>
+                  <div class="catalog-card-body">
+                    <span class="catalog-card-meta">${esc(p.category)} · ${esc(p.year)}</span>
+                    <h2 class="catalog-card-title">${esc(p.title)}</h2>
+                    <p class="catalog-card-desc">${esc(p.summary)}</p>
+                    <div class="catalog-tags">
+                      ${(p.tags || []).map((t) => `<span class="catalog-tag">${esc(t)}</span>`).join('')}
+                    </div>
+                    <div class="catalog-card-actions">
+                      <a href="./work.html?slug=${encodeURIComponent(p.slug)}" class="catalog-link-btn">CASE STUDY →</a>
+                      ${p.liveUrl
+                        ? `<a href="${esc(p.liveUrl)}" target="_blank" rel="noopener noreferrer" class="catalog-link-btn" style="color:var(--red);">LIVE ↗</a>`
+                        : `<span class="catalog-tag">${esc(p.industry || '')}</span>`
+                      }
+                    </div>
                   </div>
                 </article>
               `).join('')}

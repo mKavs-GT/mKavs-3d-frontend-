@@ -785,9 +785,10 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
     const aspect = w / h;
     if (aspect < 0.72) {
       // Narrow portrait mobile (e.g. 390x844, 375x667)
-      baseCamZ = 14.8;
-      baseCamY = 0.88;
-      baseLookY = 0.36;
+      // Frame so wheels (y = 3.16, z = 0.37) sit half-hidden at the top edge of the phone window
+      baseCamZ = 13.8;
+      baseCamY = -0.10;
+      baseLookY = -0.46;
     } else if (aspect < 1.05) {
       // Portrait tablet (e.g. 768x1024)
       baseCamZ = 12.2;
@@ -1641,9 +1642,83 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
   // Hold-to-drag manual aim state
   let isDragging = false;
   let dragStartClientX = 0;
+  let dragStartClientY = 0;
   let dragStartCarriageX = 0;
   let dragMoved = false;
+  let touchMovedVertical = false;
   let dragTargetX = null;
+  let lastTouchTargetX = null;
+  let tiltActive = false;
+  let tiltSmoothed = 0;
+  let tiltTargetX = null;
+  let tiltListenerAttached = false;
+  const getMaxTravelX = () => (camera.aspect < 0.72 ? 1.05 : 1.75);
+
+  function applyTiltDeg(rawTiltDeg) {
+    // Deadzone of 2.5deg to avoid micro-tremor jitter; full travel at +-26deg
+    const adjusted = Math.abs(rawTiltDeg) < 2.5 ? 0 : rawTiltDeg;
+    const norm = Math.max(-1, Math.min(1, adjusted / 26));
+    tiltSmoothed = tiltSmoothed * 0.78 + norm * 0.22;
+    tiltActive = true;
+    const limit = getMaxTravelX();
+    tiltTargetX = tiltSmoothed * limit;
+
+    // If user actively tilts phone (>4deg), let tilt take over from previous static touch position
+    if (Math.abs(rawTiltDeg) > 4) {
+      lastTouchTargetX = null;
+    }
+  }
+
+  let hasOrientationReading = false;
+  function handleDeviceOrientation(e) {
+    if (typeof e.gamma !== 'number' && typeof e.beta !== 'number') return;
+    hasOrientationReading = true;
+    const angle = window.screen?.orientation?.angle ?? window.orientation ?? 0;
+    let rawTiltDeg = e.gamma ?? 0;
+    if (angle === 90) rawTiltDeg = e.beta ?? 0;
+    else if (angle === -90 || angle === 270) rawTiltDeg = -(e.beta ?? 0);
+    applyTiltDeg(rawTiltDeg);
+  }
+
+  function handleDeviceMotion(e) {
+    if (hasOrientationReading) return;
+    const g = e.accelerationIncludingGravity;
+    if (!g || typeof g.x !== 'number') return;
+    const angle = window.screen?.orientation?.angle ?? window.orientation ?? 0;
+    let gx = -g.x;
+    if (angle === 90) gx = g.y ?? 0;
+    else if (angle === -90 || angle === 270) gx = -(g.y ?? 0);
+    const approxDeg = Math.asin(Math.max(-1, Math.min(1, gx / 9.81))) * (180 / Math.PI);
+    applyTiltDeg(approxDeg);
+  }
+
+  function attachTiltListeners() {
+    if (tiltListenerAttached) return;
+    tiltListenerAttached = true;
+    window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+    if ('DeviceMotionEvent' in window) {
+      window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
+    }
+  }
+
+  function enableTiltSensor() {
+    if (tiltListenerAttached || typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return;
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission()
+        .then((res) => {
+          if (res === 'granted') attachTiltListeners();
+        })
+        .catch(() => {});
+    } else {
+      attachTiltListeners();
+    }
+  }
+
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+    enableTiltSensor();
+  } else {
+    window.addEventListener('touchstart', enableTiltSensor, { once: true, passive: true });
+  }
 
   let pointer = { x: 0, y: 0 };
   let targetScroll = 0;
@@ -1722,34 +1797,53 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
   window.addEventListener(
     'pointermove',
     (e) => {
-      pointer.x = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
-      pointer.y = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      if (e.pointerType !== 'touch') {
+        lastTouchTargetX = null;
+        pointer.x = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+        pointer.y = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      }
       if (isDragging && stage === 'idle') {
         const dxPx = e.clientX - dragStartClientX;
-        if (Math.abs(dxPx) > 8) dragMoved = true;
-        if (dragMoved) {
-          const travelWorld = (dxPx / Math.max(1, window.innerWidth)) * 4.4;
-          dragTargetX = Math.max(-1.75, Math.min(1.75, dragStartCarriageX + travelWorld));
+        const dyPx = e.clientY - dragStartClientY;
+        if (Math.abs(dyPx) > 10 && Math.abs(dyPx) > Math.abs(dxPx)) {
+          touchMovedVertical = true;
+        }
+        if (!touchMovedVertical && Math.abs(dxPx) > 5) {
+          dragMoved = true;
+        }
+        if (dragMoved && !touchMovedVertical) {
+          const limit = getMaxTravelX();
+          const worldWidth = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.aspect;
+          const travelWorld = (dxPx / Math.max(1, window.innerWidth)) * worldWidth;
+          dragTargetX = Math.max(-limit, Math.min(limit, dragStartCarriageX + travelWorld));
+          if (e.pointerType === 'touch') {
+            lastTouchTargetX = dragTargetX;
+          }
         }
       }
     },
     { passive: true }
   );
-  window.addEventListener('pointerup', () => {
+  window.addEventListener('pointerup', (e) => {
     if (!isDragging) return;
-    const wasTap = !dragMoved;
+    const wasTap = !dragMoved && !touchMovedVertical;
+    if (e.pointerType === 'touch' && dragMoved && dragTargetX !== null) {
+      lastTouchTargetX = dragTargetX;
+    }
     isDragging = false;
     if (wasTap) {
       triggerSequence();
     }
     dragMoved = false;
+    touchMovedVertical = false;
   });
   window.addEventListener('pointercancel', () => {
     isDragging = false;
     dragMoved = false;
+    touchMovedVertical = false;
   });
-  window.addEventListener('pointerleave', () => {
-    if (!isDragging) {
+  window.addEventListener('pointerleave', (e) => {
+    if (!isDragging && e.pointerType !== 'touch') {
       pointer.x = 0;
       pointer.y = 0;
     }
@@ -1780,17 +1874,25 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
       if (stage !== 'idle' || smoothScroll > 0.08) return;
       isDragging = true;
       dragMoved = false;
+      touchMovedVertical = false;
       dragStartClientX = e.clientX;
+      dragStartClientY = e.clientY;
       dragStartCarriageX = carriageX.x;
     });
   }
 
   // External slide progress override (0=Hero, 1=Services, 2=Work, 3=About+Relationships, 4=FAQs+Footer)
   let manualProgressMode = false;
+  let faqScrollTop = 0;
+  let faqScrollDismiss = 0;
   function setSlideProgress(p) {
     manualProgressMode = true;
     targetScroll = Math.max(0, Math.min(4, p));
     smoothScroll = targetScroll;
+    if (reducedMotion) startLoop();
+  }
+  function setFaqScrollTop(st) {
+    faqScrollTop = Math.max(0, Number(st) || 0);
     if (reducedMotion) startLoop();
   }
 
@@ -1860,6 +1962,11 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
     const preloaderBlocking =
       Boolean(preloaderEl) && !preloaderEl.classList.contains('is-zooming') && !reducedMotion;
 
+    // Mobile FAQs: lightly scrolling down slides the claw smoothly up and off-screen
+    const shouldHideOnMobileFaq = window.innerWidth <= 760 && smoothScroll >= 3.48 && faqScrollTop > 4;
+    faqScrollDismiss += ((shouldHideOnMobileFaq ? 1 : 0) - faqScrollDismiss) * Math.min(1, dt * 8.5);
+    const faqHideOffsetY = reducedMotion ? (shouldHideOnMobileFaq ? 4.8 : 0) : faqScrollDismiss * 4.8;
+
     // 0. Smooth zero-bounce hydraulic intro descent from top
     if (!introSettled) {
       if (!preloaderBlocking) {
@@ -1871,9 +1978,9 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
         introOffsetY = 0;
         introSettled = true;
       }
-      xCarriage.position.y = introOffsetY + wheelPinY * (1 - clawScale);
+      xCarriage.position.y = introOffsetY + wheelPinY * (1 - clawScale) + faqHideOffsetY;
     } else {
-      xCarriage.position.y = wheelPinY * (1 - clawScale);
+      xCarriage.position.y = wheelPinY * (1 - clawScale) + faqHideOffsetY;
     }
 
     // Parked left-side X on Services page (nudged slightly back right)
@@ -1881,8 +1988,10 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
     const parkedLeftX = aspect < 0.78 ? -1.12 : aspect < 1.15 ? -2.15 : -3.28;
 
     // Smooth oil-damped carriage physics during transition
-    carriageX.k = inTransition ? 22 : 32;
-    carriageX.c = inTransition ? 9.4 : 8.8;
+    // Responsive spring while touch-dragging or tilting so the claw follows smoothly without lag
+    const activeTouchDrag = isDragging && dragMoved && !touchMovedVertical;
+    carriageX.k = inTransition ? 22 : activeTouchDrag ? 140 : tiltActive ? 48 : 32;
+    carriageX.c = inTransition ? 9.4 : activeTouchDrag ? 22 : tiltActive ? 11.5 : 8.8;
 
     // 1. Horizontal Carriage:
     //    - 0 -> 1: subtle roll right as Hero exits left, then parks on left side of Services
@@ -1922,7 +2031,16 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
         }
       }
     } else if (stage === 'idle') {
-      targetX = dragTargetX !== null && isDragging ? dragTargetX : pointer.x * maxTravelX;
+      const limit = getMaxTravelX();
+      if (dragTargetX !== null && isDragging) {
+        targetX = Math.max(-limit, Math.min(limit, dragTargetX));
+      } else if (lastTouchTargetX !== null) {
+        targetX = Math.max(-limit, Math.min(limit, lastTouchTargetX));
+      } else if (tiltActive && tiltTargetX !== null) {
+        targetX = Math.max(-limit, Math.min(limit, tiltTargetX));
+      } else {
+        targetX = Math.max(-limit, Math.min(limit, pointer.x * limit));
+      }
     } else if (stage === 'release') {
       targetX = Math.max(-maxTravelX, Math.min(maxTravelX, carriageX.x));
     } else if (stage === 'descend' || stage === 'capture' || stage === 'lift') {
@@ -2347,5 +2465,5 @@ export function initClawScene({ host, statusEl, hintEl, soundBtn, onScrollProgre
   clock.getDelta();
 
   startLoop();
-  return { setSlideProgress };
+  return { setSlideProgress, setFaqScrollTop };
 }

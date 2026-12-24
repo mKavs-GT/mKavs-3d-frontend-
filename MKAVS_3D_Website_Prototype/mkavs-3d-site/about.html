@@ -23,9 +23,9 @@
   <style>
     :root {
       --bg: #11122E;
-      --bg-deep: #0B0C20;
+      --bg-deep: #090A1A;
       --red: #D90D29;
-      --red-hover: #FB3450;
+      --red-hover: #E61935;
       --white: #FFFFFF;
       --muted: rgba(218, 225, 244, .74);
       --line: rgba(255, 255, 255, .14);
@@ -108,14 +108,109 @@
 
     .nav-stack a:hover,
     .nav-stack a.is-active {
-      color: var(--red-hover);
+      color: var(--red);
     }
 
     body.chrome-hidden .brand,
-    body.chrome-hidden .nav-stack {
+    body.chrome-hidden .nav-stack,
+    body.chrome-hidden .hero-hamburger {
       transform: translate3d(0, -160px, 0);
       opacity: 0;
       pointer-events: none;
+    }
+
+    .hero-hamburger {
+      display: none;
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      right: max(22px, env(safe-area-inset-right));
+      z-index: 60;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform .42s var(--ease), opacity .32s ease;
+    }
+
+    .hero-hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--white);
+    }
+
+    .mobile-nav-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(11, 12, 32, .96);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 28px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .28s var(--ease);
+    }
+
+    .mobile-nav-drawer.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mobile-nav-close {
+      position: absolute;
+      top: max(20px, env(safe-area-inset-top));
+      right: max(22px, env(safe-area-inset-right));
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--white);
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .mobile-nav-links {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .mobile-nav-links a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      transition: color .2s ease;
+    }
+
+    .mobile-nav-links a:hover,
+    .mobile-nav-links a.is-active {
+      color: var(--red);
+    }
+
+    @media (max-width: 760px) {
+      .nav-stack {
+        display: none;
+      }
+
+      .hero-hamburger {
+        display: inline-flex;
+      }
     }
 
     /* Bottom-right Get Free Quote button */
@@ -169,7 +264,7 @@
     .scroll-progress-fill {
       width: 100%;
       height: 100%;
-      background: var(--red-hover);
+      background: var(--red);
       transform-origin: left center;
       transform: scaleX(0);
       transition: background-color .3s ease;
@@ -189,7 +284,7 @@
       flex-direction: column;
       justify-content: flex-end;
       padding: calc(max(var(--pad-y), env(safe-area-inset-top)) + 64px) max(var(--pad-x), env(safe-area-inset-right)) max(var(--pad-y), env(safe-area-inset-bottom)) max(var(--pad-x), env(safe-area-inset-left));
-      background: radial-gradient(circle at 60% 35%, #191d48 0%, #11122E 62%, #0B0C20 100%);
+      background: radial-gradient(circle at 60% 35%, #1D1F4F 0%, #11122E 62%, #090A1A 100%);
       border-bottom: 1px solid var(--line);
       overflow: hidden;
     }
@@ -236,7 +331,7 @@
       font-weight: 700;
       letter-spacing: .2em;
       text-transform: uppercase;
-      color: var(--red-hover);
+      color: var(--red);
       margin-bottom: 14px;
     }
 
@@ -714,14 +809,14 @@
     }
 
     .badge-front {
-      background: linear-gradient(160deg, #161942 0%, #11122E 58%, #090a1d 100%);
+      background: linear-gradient(160deg, #1B1D4A 0%, #11122E 58%, #090A1A 100%);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, .16);
     }
 
     .badge-back {
       transform: rotateY(180deg);
-      background: linear-gradient(160deg, #ef1937 0%, #D90D29 58%, #98051a 100%);
+      background: linear-gradient(160deg, #E61935 0%, #D90D29 58%, #9E091E 100%);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, .24);
     }
@@ -1216,6 +1311,24 @@
     <a href="#contact" data-open-modal="true">Contact us</a>
   </nav>
 
+  <button type="button" class="hero-hamburger" id="heroHamburger" aria-label="Open navigation menu"
+    aria-expanded="false" aria-controls="mobileNavDrawer">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <div class="mobile-nav-drawer" id="mobileNavDrawer" role="dialog" aria-modal="true" aria-label="Navigation menu"
+    inert>
+    <button type="button" class="mobile-nav-close" id="mobileNavClose" aria-label="Close navigation menu">×</button>
+    <nav class="mobile-nav-links" aria-label="Mobile navigation">
+      <a href="./index.html#services">Services</a>
+      <a href="./about.html" class="is-active" aria-current="page">About us</a>
+      <a href="./index.html#work">Our Work</a>
+      <a href="#contact" data-open-modal="true">Contact us</a>
+    </nav>
+  </div>
+
   <button type="button" class="msg-btn" data-open-modal="true" aria-label="Get free quote">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path
@@ -1302,7 +1415,7 @@
 
       <div class="founder-grid">
         <div class="portrait-frame">
-          <img src="./assets/images/images/krishawn.jpg" alt="Krishawn V Rahul — Founder & CEO">
+          <img src="./assets/images/images/krishawn.jpg?v=2" alt="Krishawn V Rahul — Founder & CEO">
         </div>
         <div>
           <span class="kicker">Founder &amp; CEO · Executive &amp; Architecture</span>
@@ -1335,7 +1448,7 @@
           </blockquote>
         </div>
         <div class="portrait-frame">
-          <img src="./assets/images/images/sudhagar.jpg" alt="Dr. DP Sudhagar — Advisory Mentor">
+          <img src="./assets/images/images/sudhagar.jpg?v=2" alt="Dr. DP Sudhagar — Advisory Mentor">
         </div>
       </div>
 
@@ -1759,7 +1872,39 @@
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal();
     });
+    const heroHamburger = document.querySelector('#heroHamburger');
+    const mobileNavDrawer = document.querySelector('#mobileNavDrawer');
+    const mobileNavClose = document.querySelector('#mobileNavClose');
+
+    function closeMobileNav() {
+      if (!mobileNavDrawer) return;
+      mobileNavDrawer.classList.remove('open');
+      mobileNavDrawer.inert = true;
+      heroHamburger?.setAttribute('aria-expanded', 'false');
+    }
+
+    heroHamburger?.addEventListener('click', () => {
+      if (!mobileNavDrawer) return;
+      mobileNavDrawer.inert = false;
+      mobileNavDrawer.classList.add('open');
+      heroHamburger.setAttribute('aria-expanded', 'true');
+      mobileNavClose?.focus();
+    });
+
+    mobileNavClose?.addEventListener('click', closeMobileNav);
+    mobileNavDrawer?.addEventListener('click', (e) => {
+      if (e.target === mobileNavDrawer || e.target.closest('a')) {
+        closeMobileNav();
+      }
+    });
+
     window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileNavDrawer?.classList.contains('open')) {
+        e.preventDefault();
+        closeMobileNav();
+        heroHamburger?.focus();
+        return;
+      }
       if (modal.classList.contains('open') && e.key === 'Escape') {
         e.preventDefault();
         closeModal();

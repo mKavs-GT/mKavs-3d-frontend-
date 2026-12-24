@@ -170,7 +170,9 @@
     const modal = document.querySelector('#contactModal');
     const closeBtn = document.querySelector('#closeModal');
 
-    function openModal(prefillService) {
+    let lastFocusedEl = null;
+    function openModal(prefillService, triggerEl = document.activeElement) {
+      lastFocusedEl = triggerEl;
       if (prefillService) {
         const sel = document.querySelector('#mfService');
         if (sel) sel.value = prefillService;
@@ -179,10 +181,22 @@
       modal.classList.add('open');
       closeBtn.focus();
     }
-    const closeModal = () => { modal.classList.remove('open'); modal.inert = true; };
-    document.querySelectorAll('[data-open-modal="true"]').forEach((b) => b.addEventListener('click', () => openModal()));
+    const closeModal = () => {
+      if (!modal.classList.contains('open')) return;
+      modal.classList.remove('open');
+      modal.inert = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
+      lastFocusedEl = null;
+    };
+    document.querySelectorAll('[data-open-modal="true"]').forEach((b) => b.addEventListener('click', () => openModal(null, b)));
     closeBtn.addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    window.addEventListener('keydown', (e) => {
+      if (modal.classList.contains('open') && e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+      }
+    });
 
     function render() {
       const slug = new URLSearchParams(location.search).get('slug');
@@ -239,23 +253,23 @@
           </div>
         </header>
         <div class="catalog-body-wrap">
-          <div class="catalog-page-inner" style="padding-top:28px;">
-            <div class="catalog-pillars">
-              ${SERVICE_PILLARS.map((p) => `
-                <article class="catalog-pillar-card" id="${esc(p.id)}">
-                  <div class="catalog-pillar-head">
-                    <span class="catalog-pillar-idx">${esc(p.index)}</span>
-                    <h2 class="catalog-pillar-title">${esc(p.title)}</h2>
-                  </div>
-                  <p class="catalog-pillar-tagline">${esc(p.tagline)}</p>
-                  <p class="catalog-pillar-desc">${esc(p.description)}</p>
-                  <div class="catalog-tags">${p.capabilities.map((c) => `<span class="catalog-tag">${esc(c)}</span>`).join('')}</div>
-                  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
-                    ${p.services.map((s) => `<a href="./services.html?slug=${encodeURIComponent(s.slug)}" class="btn btn-red" style="padding:8px 14px;font-size:12px;text-decoration:none;">${esc(s.name)} →</a>`).join('')}
-                  </div>
-                </article>
-              `).join('')}
-            </div>
+          <div class="catalog-page-inner">
+            ${SERVICE_PILLARS.map((p) => `
+              <section class="pillar-band" id="${esc(p.id)}">
+                <div>
+                  <span class="pillar-idx">PILLAR ${esc(p.index)}</span>
+                  <h2 class="pillar-title">${esc(p.title)}</h2>
+                  <p class="pillar-tagline">${esc(p.tagline)}</p>
+                  <p class="pillar-desc">${esc(p.description)}</p>
+                </div>
+                <div>
+                  <h3 class="pillar-col-label">CAPABILITIES INCLUDED</h3>
+                  <ul class="pillar-cap-list">
+                    ${p.capabilities.map((c) => `<li>${esc(c)}</li>`).join('')}
+                  </ul>
+                </div>
+              </section>
+            `).join('')}
           </div>
         </div>`;
     }
