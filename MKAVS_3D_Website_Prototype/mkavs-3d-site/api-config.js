@@ -1,13 +1,18 @@
 /**
  * Frontend -> Backend API Configuration
  *
- * When deploying the frontend and backend as separate repositories:
- * Set window.MKAVS_API_BASE to your deployed backend URL (no trailing slash needed).
- *
- * Example:
- *   window.MKAVS_API_BASE = 'https://mkavs-backend.onrender.com';
- *
- * On localhost / 127.0.0.1, leave this empty ('') and contact-form.js
- * automatically connects to http://localhost:4000.
+ * - localhost / 127.0.0.1: local dev backend (http://localhost:4000)
+ * - mkavs.com / www.mkavs.com: custom API domain (https://api.mkavs.com)
+ * - test.mkavs.com / *.vercel.app: Render service URL directly
  */
-window.MKAVS_API_BASE = window.MKAVS_API_BASE || '';
+const __mkavsHost = location.hostname;
+const __mkavsIsLocal = __mkavsHost === 'localhost' || __mkavsHost === '127.0.0.1';
+const __mkavsIsProd = __mkavsHost === 'mkavs.com' || __mkavsHost === 'www.mkavs.com';
+
+window.MKAVS_API_BASE =
+  window.MKAVS_API_BASE ||
+  (__mkavsIsLocal
+    ? 'http://localhost:4000'
+    : __mkavsIsProd
+      ? 'https://api.mkavs.com'
+      : 'https://mkavs-3d-site-backend.onrender.com');
