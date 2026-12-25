@@ -18,6 +18,23 @@ export function initContactForm({ formSelector = '#contactForm', statusSelector 
   const modal = form.closest('#contactModal');
   const modalCard = form.closest('.modal-card');
   let successEl = null;
+  let warmedUp = false;
+
+  function warmBackend() {
+    if (warmedUp || (!apiBase && !isLocalHost)) return;
+    warmedUp = true;
+    fetch(`${apiBase}/api/health`, { method: 'GET', mode: 'cors' }).catch(() => {});
+  }
+
+  form.addEventListener('focusin', warmBackend, { once: true });
+  if (modal) {
+    new MutationObserver(() => {
+      if (modal.classList.contains('open')) warmBackend();
+      if (!modal.classList.contains('open') && successEl) {
+        resetSuccessView();
+      }
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  }
 
   function resetSuccessView() {
     if (successEl) {
@@ -83,12 +100,29 @@ export function initContactForm({ formSelector = '#contactForm', statusSelector 
     successEl = wrap;
   }
 
-  if (modal) {
-    new MutationObserver(() => {
-      if (!modal.classList.contains('open') && successEl) {
-        resetSuccessView();
+  async function postWithRetry(payload, maxRetries = 2) {
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      try {
+        const res = await fetch(`${apiBase}/api/leads`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (res.status >= 502 && res.status <= 504 && attempt < maxRetries) {
+          statusEl.textContent = 'Waking up server, please wait…';
+          await new Promise((r) => setTimeout(r, 3500));
+          continue;
+        }
+        return res;
+      } catch (err) {
+        if (attempt < maxRetries) {
+          statusEl.textContent = 'Waking up server, please wait…';
+          await new Promise((r) => setTimeout(r, 3500));
+          continue;
+        }
+        throw err;
       }
-    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    }
   }
 
   form.addEventListener('submit', async (e) => {
@@ -119,11 +153,7 @@ export function initContactForm({ formSelector = '#contactForm', statusSelector 
     statusEl.textContent = 'Sending…';
 
     try {
-      const res = await fetch(`${apiBase}/api/leads`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      const res = await postWithRetry(payload);
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
