@@ -587,12 +587,12 @@ const REL_ITEMS = [
     caption: 'Swasth Ashraya — Organic micro-greens digital initiatives',
   },
   {
-    src: './assets/images/brand/glass-card-hand.jpg',
+    src: './assets/images/brand/glass-card-hand.jpg?v=2',
     alt: 'mKavs Brand Craftsmanship',
     caption: 'mKavs Studio — Crafted identities from favicon to enterprise',
   },
   {
-    src: './assets/images/brand/optical-hand.jpg',
+    src: './assets/images/brand/optical-hand.jpg?v=2',
     alt: 'Visual Direction & Long-term Partnerships',
     caption: 'Long-term Care — Strategy, engineering & support post-launch',
   },
