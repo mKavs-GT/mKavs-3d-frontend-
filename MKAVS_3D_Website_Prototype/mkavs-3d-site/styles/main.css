@@ -216,8 +216,9 @@
     }
 
     .rel-card-img {
+      position: relative;
       width: 100%;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 21 / 9;
       overflow: hidden;
       border-radius: 8px;
       background: #090a1a;
@@ -229,6 +230,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center;
       display: block;
       transition: opacity .35s ease;
     }
@@ -1122,7 +1124,7 @@
 
     .work-panel-frame {
       width: 100%;
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 2 / 1;
       border-radius: 6px;
       overflow: hidden;
       background: #0c0d14;
@@ -2005,10 +2007,114 @@
     }
 
     .modal-status {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
+      color: #50556D;
+      min-height: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      line-height: 1.4;
+    }
+
+    .modal-status.is-success {
+      color: #15803D;
+    }
+
+    .modal-status.is-error {
       color: var(--red);
-      min-height: 18px;
+    }
+
+    .modal-status-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .mf-form[hidden] {
+      display: none;
+    }
+
+    .modal-card.is-submitted {
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-card.is-submitted .mf-hero-title,
+    .modal-card.is-submitted .mf-grid,
+    .modal-card.is-submitted .mf-bottom {
+      display: none;
+    }
+
+    .mf-success {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 16px;
+      animation: mfSuccessIn .32s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    @keyframes mfSuccessIn {
+      from { opacity: 0; transform: translateY(8px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .mf-success-icon {
+      width: 68px;
+      height: 68px;
+      margin-bottom: 18px;
+      filter: drop-shadow(0 10px 22px rgba(22, 163, 74, .26));
+    }
+
+    .mf-success h3 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      color: #11122E;
+    }
+
+    .mf-success p {
+      margin: 0 0 16px;
+      max-width: 340px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #50556D;
+    }
+
+    .mf-success-ref {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, .1);
+      color: #15803D;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      margin-bottom: 22px;
+    }
+
+    .mf-success-btn {
+      background: transparent;
+      border: 1.5px solid rgba(17, 18, 46, .22);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #11122E;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease;
+    }
+
+    .mf-success-btn:hover {
+      background: rgba(17, 18, 46, .06);
+      border-color: #11122E;
     }
 
     .mf-bottom {
@@ -3189,7 +3295,7 @@
     }
 
     .catalog-card-thumb {
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 2 / 1;
       background: #11122E;
       position: relative;
       overflow: hidden;
@@ -3364,8 +3470,8 @@
 
     .catalog-detail-img {
       width: 100%;
-      max-height: 420px;
-      object-fit: cover;
+      height: auto;
+      display: block;
       margin-top: 28px;
       border: 1px solid rgba(17, 18, 46, .12);
     }

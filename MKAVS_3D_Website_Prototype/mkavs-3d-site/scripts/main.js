@@ -609,6 +609,7 @@ function renderRelSlide() {
   if (!item) return;
   relImg.src = item.src;
   relImg.alt = item.alt;
+  relImg.style.objectPosition = item.position || 'center';
   relCaption.textContent = item.caption;
   relCounter.textContent = `${String(relIndex + 1).padStart(2, '0')} / ${String(REL_ITEMS.length).padStart(2, '0')}`;
 }
