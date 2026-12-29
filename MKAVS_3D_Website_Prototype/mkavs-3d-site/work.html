@@ -211,15 +211,36 @@
       if (!targets.length) return;
       cardCycleTimer = setInterval(() => {
         targets.forEach((t) => {
+          const thumb = t.img.closest('.catalog-card-thumb');
+          if (!thumb) return;
           t.idx = (t.idx + 1) % t.list.length;
-          t.img.classList.add('is-fading');
-          if (t.badge) {
-            t.badge.classList.toggle('is-hidden', t.hideIndices.includes(t.idx));
+          const nextSrc = t.list[t.idx];
+          const nextImg = document.createElement('img');
+          nextImg.className = 'catalog-card-slide-next';
+          nextImg.alt = t.img.alt;
+          nextImg.src = nextSrc;
+
+          const startFade = () => {
+            thumb.insertBefore(nextImg, t.img.nextSibling);
+            if (t.badge) {
+              t.badge.classList.toggle('is-hidden', t.hideIndices.includes(t.idx));
+            }
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                nextImg.classList.add('is-visible');
+              });
+            });
+            setTimeout(() => {
+              t.img.src = nextSrc;
+              nextImg.remove();
+            }, 580);
+          };
+
+          if (nextImg.complete) {
+            startFade();
+          } else {
+            nextImg.addEventListener('load', startFade, { once: true });
           }
-          setTimeout(() => {
-            t.img.src = t.list[t.idx];
-            t.img.classList.remove('is-fading');
-          }, 160);
         });
       }, 2500);
     }
