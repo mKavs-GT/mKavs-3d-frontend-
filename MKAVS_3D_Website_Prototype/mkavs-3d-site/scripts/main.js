@@ -816,12 +816,12 @@ function openContactModal(triggerEl = null) {
   closeBtn.focus();
 }
 
-document.querySelectorAll('[data-open-modal="true"]').forEach((el) => {
-  el.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    openContactModal(el);
-  });
+document.addEventListener('click', (e) => {
+  const trigger = e.target.closest('[data-open-modal="true"]');
+  if (!trigger) return;
+  e.preventDefault();
+  e.stopPropagation();
+  openContactModal(trigger);
 });
 
 const closeModal = () => {
@@ -1052,67 +1052,51 @@ servicesDrawer.addEventListener('click', (e) => {
   }
 });
 
-// Portfolio Archive Page (Full-Page Dark Hero + White Editorial Grid & Case Study View)
+// Portfolio Archive Page (Full-Page Dark Hero + White Editorial Grid)
 const portfolioDrawerBody = document.querySelector('#portfolioDrawerBody');
-const PORTFOLIO_CATS = ['All', 'E-Commerce', 'Company Sites', 'Portals & Dashboards', 'Portfolio Sites'];
+const PORTFOLIO_CATS = ['All', 'Social Media Marketing', 'E-Commerce', 'Company Sites', 'Portals & Dashboards', 'Portfolio Sites'];
 let activePortfolioCat = 'All';
-let activeProjectSlug = null;
 let lastPortfolioTrigger = null;
+let portfolioCycleTimer = null;
+
+function stopPortfolioCyclers() {
+  if (portfolioCycleTimer) {
+    clearInterval(portfolioCycleTimer);
+    portfolioCycleTimer = null;
+  }
+}
+
+function startPortfolioCyclers() {
+  stopPortfolioCyclers();
+  const targets = Array.from(portfolioDrawerBody.querySelectorAll('img[data-cycle-images]')).map((img) => {
+    const badge = img.closest('.catalog-card-thumb')?.querySelector('.catalog-card-logo-badge');
+    const hideRaw = badge?.getAttribute('data-hide-indices');
+    return {
+      img,
+      badge,
+      hideIndices: hideRaw ? JSON.parse(hideRaw) : [],
+      list: JSON.parse(img.getAttribute('data-cycle-images')),
+      idx: 0,
+    };
+  }).filter((t) => t.list.length > 1);
+  if (!targets.length) return;
+  portfolioCycleTimer = setInterval(() => {
+    targets.forEach((t) => {
+      t.idx = (t.idx + 1) % t.list.length;
+      t.img.classList.add('is-fading');
+      if (t.badge) {
+        t.badge.classList.toggle('is-hidden', t.hideIndices.includes(t.idx));
+      }
+      setTimeout(() => {
+        t.img.src = t.list[t.idx];
+        t.img.classList.remove('is-fading');
+      }, 160);
+    });
+  }, 2500);
+}
 
 function renderPortfolioDrawer() {
-  if (activeProjectSlug) {
-    const proj = PROJECTS.find((p) => p.slug === activeProjectSlug);
-    if (!proj) {
-      activeProjectSlug = null;
-      renderPortfolioDrawer();
-      return;
-    }
-    portfolioDrawerBody.innerHTML = `
-          <header class="catalog-page-hero">
-            <div class="catalog-page-inner">
-              <div class="catalog-hero-top">
-                <button type="button" class="catalog-detail-back" data-proj-back="true">← Back to portfolio archive</button>
-                <button type="button" class="catalog-close" data-close-portfolio="true" aria-label="Close portfolio archive">← Back to site</button>
-              </div>
-              <span class="catalog-kicker">${escapeHtml(proj.category)} · ${escapeHtml(proj.year)} · ${escapeHtml(proj.industry)}</span>
-              <h2 class="catalog-title">${escapeHtml(proj.title)}</h2>
-              <p class="catalog-sub">${escapeHtml(proj.summary)}</p>
-            </div>
-          </header>
-          <div class="catalog-body-wrap">
-            <div class="catalog-page-inner">
-              ${proj.image ? `<img class="catalog-detail-img" src="${escapeHtml(proj.image)}" alt="${escapeHtml(proj.title)} preview">` : ''}
-              <div class="catalog-results-row">
-                ${proj.results.map((r) => `
-                  <div class="catalog-result-stat">
-                    <strong>${escapeHtml(r.metric)}</strong>
-                    <span>${escapeHtml(r.label)}</span>
-                  </div>
-                `).join('')}
-              </div>
-              <div class="catalog-detail-cols">
-                <div class="catalog-detail-box"><h4>Challenge</h4><p style="margin:0;font-size:14.5px;line-height:1.6;color:#50556D;">${escapeHtml(proj.challenge)}</p></div>
-                <div class="catalog-detail-box"><h4>Approach</h4><p style="margin:0;font-size:14.5px;line-height:1.6;color:#50556D;">${escapeHtml(proj.approach)}</p></div>
-                <div class="catalog-detail-box"><h4>Design &amp; Engineering</h4><p style="margin:0;font-size:14.5px;line-height:1.6;color:#50556D;">${escapeHtml(proj.design)} ${escapeHtml(proj.development)}</p></div>
-              </div>
-              <div class="catalog-tags" style="margin-top:20px;">
-                ${proj.tech.map((t) => `<span class="catalog-tag">${escapeHtml(t)}</span>`).join('')}
-              </div>
-              <div class="catalog-cta-bar">
-                <div>
-                  <strong style="font-size:17px;">Impact</strong>
-                  <p style="margin:4px 0 0;font-size:13.5px;color:rgba(255,255,255,.8);">${escapeHtml(proj.impact)}</p>
-                </div>
-                <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                  ${proj.liveUrl ? `<a class="btn btn-red" href="${escapeHtml(proj.liveUrl)}" target="_blank" rel="noopener noreferrer">Visit Live Site ↗</a>` : ''}
-                  <button type="button" class="btn btn-ghost" data-proj-inquire="${escapeHtml(proj.title)}">Start Similar Project</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-    return;
-  }
+  stopPortfolioCyclers();
 
   const filtered = activePortfolioCat === 'All'
     ? PROJECTS
@@ -1124,7 +1108,7 @@ function renderPortfolioDrawer() {
             <div class="catalog-hero-top">
               <button type="button" class="catalog-close" data-close-portfolio="true" aria-label="Close portfolio archive">← Back to site</button>
             </div>
-            <h2 class="catalog-title">Selected builds, case studies &amp; live platforms.</h2>
+            <h2 class="catalog-title">Selected builds &amp; live platforms.</h2>
             <p class="catalog-sub">14 detailed client builds and 4 live production deployments across e-commerce, company platforms, portals, and portfolios.</p>
             <div class="catalog-jump-row" role="tablist" aria-label="Filter projects by category">
               ${PORTFOLIO_CATS.map((cat) => `
@@ -1136,14 +1120,21 @@ function renderPortfolioDrawer() {
         <div class="catalog-body-wrap">
           <div class="catalog-page-inner">
             <div class="catalog-grid">
-              ${filtered.map((proj) => `
-                <article class="catalog-card">
-                  <div class="catalog-card-thumb">
+              ${filtered.length === 0
+      ? `<div style="grid-column:1 / -1;padding:48px 28px;border:1px solid rgba(17,18,46,.12);border-radius:12px;text-align:center;background:#fafbfe;">
+                    <p style="margin:0 0 8px;font-size:18px;font-weight:700;color:#11122E;">${escapeHtml(activePortfolioCat)} projects are being curated.</p>
+                    <p style="margin:0 0 20px;font-size:14.5px;color:#50556D;">Reach out to see our latest ${escapeHtml(activePortfolioCat.toLowerCase())} campaigns and results.</p>
+                    <button type="button" class="btn btn-red" data-open-modal="true">Book a free call</button>
+                  </div>`
+      : filtered.map((proj) => `
+                <article class="catalog-card${proj.category === 'Social Media Marketing' ? ' is-smm' : ''}">
+                  ${proj.liveUrl ? `<a href="${escapeHtml(proj.liveUrl)}" target="_blank" rel="noopener noreferrer" class="catalog-card-thumb" aria-label="Open ${escapeHtml(proj.title)}">` : `<div class="catalog-card-thumb">`}
                     ${proj.image
-      ? `<img src="${escapeHtml(proj.image)}" alt="${escapeHtml(proj.title)} preview" loading="lazy">`
+      ? `<img src="${escapeHtml(proj.image)}"${proj.images?.length > 1 ? ` data-cycle-images="${escapeHtml(JSON.stringify(proj.images))}"` : ''} alt="${escapeHtml(proj.title)} preview" loading="lazy">`
       : `<div class="catalog-card-placeholder"><span>${escapeHtml(proj.category)} · ${escapeHtml(proj.year)}</span><strong>${escapeHtml(proj.title)}</strong></div>`
     }
-                  </div>
+                    ${proj.logo ? `<div class="catalog-card-logo-badge${proj.logoPosition === 'bottom' ? ' is-bottom' : ''}${proj.logoHideIndices?.includes(0) ? ' is-hidden' : ''}"${proj.logoHideIndices?.length ? ` data-hide-indices="${escapeHtml(JSON.stringify(proj.logoHideIndices))}"` : ''}><img src="${escapeHtml(proj.logo)}" alt="${escapeHtml(proj.title)} logo" loading="lazy"></div>` : ''}
+                  ${proj.liveUrl ? `</a>` : `</div>`}
                   <div class="catalog-card-body">
                     <span class="catalog-card-meta">${escapeHtml(proj.category)} · ${escapeHtml(proj.year)}</span>
                     <h3 class="catalog-card-title">${escapeHtml(proj.title)}</h3>
@@ -1152,7 +1143,6 @@ function renderPortfolioDrawer() {
                       ${proj.tags.map((t) => `<span class="catalog-tag">${escapeHtml(t)}</span>`).join('')}
                     </div>
                     <div class="catalog-card-actions">
-                      <button type="button" class="catalog-link-btn" data-open-project-detail="${escapeHtml(proj.slug)}">CASE STUDY →</button>
                       ${proj.liveUrl
       ? `<a href="${escapeHtml(proj.liveUrl)}" target="_blank" rel="noopener noreferrer" class="catalog-link-btn" style="color:var(--red);">LIVE ↗</a>`
       : `<span class="catalog-tag">${escapeHtml(proj.industry)}</span>`
@@ -1171,11 +1161,11 @@ function renderPortfolioDrawer() {
           </div>
         </div>
       `;
+  startPortfolioCyclers();
 }
 
-function openPortfolioDrawer(slug = null) {
+function openPortfolioDrawer() {
   lastPortfolioTrigger = document.activeElement;
-  activeProjectSlug = slug;
   renderPortfolioDrawer();
   portfolioDrawer.inert = false;
   portfolioDrawer.classList.add('open');
@@ -1184,6 +1174,7 @@ function openPortfolioDrawer(slug = null) {
 }
 
 function closePortfolioDrawer() {
+  stopPortfolioCyclers();
   portfolioDrawer.classList.remove('open');
   portfolioDrawer.inert = true;
   if (lastPortfolioTrigger && typeof lastPortfolioTrigger.focus === 'function') {
@@ -1204,28 +1195,8 @@ portfolioDrawer.addEventListener('click', (e) => {
   const catBtn = e.target.closest('[data-proj-cat]');
   if (catBtn) {
     activePortfolioCat = catBtn.getAttribute('data-proj-cat');
-    activeProjectSlug = null;
     renderPortfolioDrawer();
     return;
-  }
-  const detailBtn = e.target.closest('[data-open-project-detail]');
-  if (detailBtn) {
-    activeProjectSlug = detailBtn.getAttribute('data-open-project-detail');
-    renderPortfolioDrawer();
-    portfolioDrawer.scrollTop = 0;
-    return;
-  }
-  if (e.target.closest('[data-proj-back]')) {
-    activeProjectSlug = null;
-    renderPortfolioDrawer();
-    portfolioDrawer.scrollTop = 0;
-    return;
-  }
-  const inquireBtn = e.target.closest('[data-proj-inquire]');
-  if (inquireBtn) {
-    closePortfolioDrawer();
-    const modalTrigger = document.querySelector('[data-open-modal="true"]');
-    if (modalTrigger) modalTrigger.click();
   }
 });
 

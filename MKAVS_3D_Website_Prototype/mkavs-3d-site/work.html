@@ -186,62 +186,49 @@
     });
 
     let activeFilter = 'All';
+    let cardCycleTimer = null;
+
+    function stopCardCyclers() {
+      if (cardCycleTimer) {
+        clearInterval(cardCycleTimer);
+        cardCycleTimer = null;
+      }
+    }
+
+    function startCardCyclers() {
+      stopCardCyclers();
+      const targets = Array.from(root.querySelectorAll('img[data-cycle-images]')).map((img) => {
+        const badge = img.closest('.catalog-card-thumb')?.querySelector('.catalog-card-logo-badge');
+        const hideRaw = badge?.getAttribute('data-hide-indices');
+        return {
+          img,
+          badge,
+          hideIndices: hideRaw ? JSON.parse(hideRaw) : [],
+          list: JSON.parse(img.getAttribute('data-cycle-images')),
+          idx: 0,
+        };
+      }).filter((t) => t.list.length > 1);
+      if (!targets.length) return;
+      cardCycleTimer = setInterval(() => {
+        targets.forEach((t) => {
+          t.idx = (t.idx + 1) % t.list.length;
+          t.img.classList.add('is-fading');
+          if (t.badge) {
+            t.badge.classList.toggle('is-hidden', t.hideIndices.includes(t.idx));
+          }
+          setTimeout(() => {
+            t.img.src = t.list[t.idx];
+            t.img.classList.remove('is-fading');
+          }, 160);
+        });
+      }, 2500);
+    }
 
     function render() {
-      const slug = new URLSearchParams(location.search).get('slug');
-      if (slug) {
-        const proj = PROJECTS.find((p) => p.slug === slug);
-        if (proj) {
-          document.title = `${proj.title} — mKavs Global Tech`;
-          root.innerHTML = `
-            <header class="catalog-page-hero">
-              <div class="catalog-page-inner">
-                <div class="catalog-hero-top">
-                  <a href="/OurWork" class="catalog-detail-back" style="text-decoration:none;">← Back to all projects</a>
-                  <a href="/Home" class="catalog-close" style="text-decoration:none;">← Back to 3D Home</a>
-                </div>
-                <span class="catalog-kicker">${esc(proj.category)} · ${esc(proj.year)}</span>
-                <h1 class="catalog-title">${esc(proj.title)}</h1>
-                <p class="catalog-sub">${esc(proj.summary)}</p>
-              </div>
-            </header>
-            <div class="catalog-body-wrap">
-              <div class="catalog-page-inner" style="padding-top:28px;">
-                ${proj.image ? `<img class="catalog-detail-img" src="${esc(proj.image)}" alt="${esc(proj.title)} preview">` : ''}
-                ${proj.results?.length ? `
-                  <div class="catalog-results-row">
-                    ${proj.results.map((r) => `
-                      <div class="catalog-result-stat">
-                        <strong>${esc(r.metric)}</strong>
-                        <span>${esc(r.label)}</span>
-                      </div>
-                    `).join('')}
-                  </div>
-                ` : ''}
-                <div class="catalog-detail-cols">
-                  <div class="catalog-detail-box"><h4>Challenge</h4><p style="font-size:14px;line-height:1.65;color:#50556D;">${esc(proj.challenge || proj.summary)}</p></div>
-                  <div class="catalog-detail-box"><h4>Approach</h4><p style="font-size:14px;line-height:1.65;color:#50556D;">${esc(proj.approach || '')}</p></div>
-                  <div class="catalog-detail-box"><h4>Tech Stack</h4><div class="catalog-tags">${(proj.tech || []).map((t) => `<span class="catalog-tag">${esc(t)}</span>`).join('')}</div></div>
-                </div>
-                <div class="catalog-cta-bar">
-                  <div>
-                    <strong style="font-size:18px;">${proj.impact ? 'Impact' : 'Want to build something similar?'}</strong>
-                    <p style="margin:4px 0 0;font-size:13.5px;color:rgba(255,255,255,.76);">${esc(proj.impact || 'Tell us about your project.')}</p>
-                  </div>
-                  <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                    ${proj.liveUrl ? `<a class="btn btn-red" href="${esc(proj.liveUrl)}" target="_blank" rel="noopener noreferrer">Visit Live Site ↗</a>` : ''}
-                    <button type="button" class="btn btn-red" id="bookWorkBtn">Book a free call</button>
-                  </div>
-                </div>
-              </div>
-            </div>`;
-          document.querySelector('#bookWorkBtn')?.addEventListener('click', (e) => openModal(e.currentTarget));
-          return;
-        }
-      }
+      stopCardCyclers();
 
       document.title = 'Our Work — mKavs Global Tech';
-      const categories = ['All', ...new Set(PROJECTS.map((p) => p.category))];
+      const categories = ['All', ...new Set(['Social Media Marketing', ...PROJECTS.map((p) => p.category)])];
       const filtered = activeFilter === 'All' ? PROJECTS : PROJECTS.filter((p) => p.category === activeFilter);
 
       root.innerHTML = `
@@ -260,14 +247,21 @@
         <div class="catalog-body-wrap">
           <div class="catalog-page-inner">
             <div class="catalog-grid">
-              ${filtered.map((p) => `
-                <article class="catalog-card">
-                  <div class="catalog-card-thumb">
+              ${filtered.length === 0
+                ? `<div style="grid-column:1 / -1;padding:48px 28px;border:1px solid rgba(17,18,46,.12);border-radius:12px;text-align:center;background:#fafbfe;">
+                    <p style="margin:0 0 8px;font-size:18px;font-weight:700;color:#11122E;">${esc(activeFilter)} projects are being curated.</p>
+                    <p style="margin:0 0 20px;font-size:14.5px;color:#50556D;">Reach out to see our latest ${esc(activeFilter.toLowerCase())} campaigns and results.</p>
+                    <button type="button" class="btn btn-red" data-open-modal="true">Book a free call</button>
+                  </div>`
+                : filtered.map((p) => `
+                <article class="catalog-card${p.category === 'Social Media Marketing' ? ' is-smm' : ''}">
+                  ${p.liveUrl ? `<a href="${esc(p.liveUrl)}" target="_blank" rel="noopener noreferrer" class="catalog-card-thumb" aria-label="Open ${esc(p.title)}">` : `<div class="catalog-card-thumb">`}
                     ${p.image
-                      ? `<img src="${esc(p.image)}" alt="${esc(p.title)} preview" loading="lazy">`
+                      ? `<img src="${esc(p.image)}"${p.images?.length > 1 ? ` data-cycle-images="${esc(JSON.stringify(p.images))}"` : ''} alt="${esc(p.title)} preview" loading="lazy">`
                       : `<div class="catalog-card-placeholder"><span>${esc(p.category)} · ${esc(p.year)}</span><strong>${esc(p.title)}</strong></div>`
                     }
-                  </div>
+                    ${p.logo ? `<div class="catalog-card-logo-badge${p.logoPosition === 'bottom' ? ' is-bottom' : ''}${p.logoHideIndices?.includes(0) ? ' is-hidden' : ''}"${p.logoHideIndices?.length ? ` data-hide-indices="${esc(JSON.stringify(p.logoHideIndices))}"` : ''}><img src="${esc(p.logo)}" alt="${esc(p.title)} logo" loading="lazy"></div>` : ''}
+                  ${p.liveUrl ? `</a>` : `</div>`}
                   <div class="catalog-card-body">
                     <span class="catalog-card-meta">${esc(p.category)} · ${esc(p.year)}</span>
                     <h2 class="catalog-card-title">${esc(p.title)}</h2>
@@ -276,7 +270,6 @@
                       ${(p.tags || []).map((t) => `<span class="catalog-tag">${esc(t)}</span>`).join('')}
                     </div>
                     <div class="catalog-card-actions">
-                      <a href="/OurWork?slug=${encodeURIComponent(p.slug)}" class="catalog-link-btn">CASE STUDY →</a>
                       ${p.liveUrl
                         ? `<a href="${esc(p.liveUrl)}" target="_blank" rel="noopener noreferrer" class="catalog-link-btn" style="color:var(--red);">LIVE ↗</a>`
                         : `<span class="catalog-tag">${esc(p.industry || '')}</span>`
@@ -289,6 +282,8 @@
           </div>
         </div>`;
 
+      root.querySelectorAll('[data-open-modal="true"]').forEach((b) => b.addEventListener('click', () => openModal(b)));
+      startCardCyclers();
       root.querySelectorAll('[data-filter]').forEach((btn) => {
         btn.addEventListener('click', () => {
           activeFilter = btn.dataset.filter;
