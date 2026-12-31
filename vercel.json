@@ -6,6 +6,14 @@
   "cleanUrls": false,
   "trailingSlash": false,
   "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        { "type": "host", "value": "www.mkavs.com" }
+      ],
+      "destination": "https://mkavs.com/$1",
+      "permanent": true
+    },
     { "source": "/index.html", "destination": "/Home", "permanent": true },
     { "source": "/home", "destination": "/Home", "permanent": true },
     { "source": "/services", "destination": "/Services", "permanent": true },
@@ -18,7 +26,8 @@
     { "source": "/services.html", "destination": "/ServicesCatalog", "permanent": true },
     { "source": "/servicescatalog", "destination": "/ServicesCatalog", "permanent": true },
     { "source": "/work.html", "destination": "/OurWork", "permanent": true },
-    { "source": "/ourwork", "destination": "/OurWork", "permanent": true }
+    { "source": "/ourwork", "destination": "/OurWork", "permanent": true },
+    { "source": "/portfolio/:slug/index.html", "destination": "/portfolio/:slug/", "permanent": true }
   ],
   "rewrites": [
     { "source": "/Home", "destination": "/index.html" },
@@ -34,18 +43,27 @@
   "headers": [
     {
       "source": "/(.*)",
+      "has": [
+        { "type": "host", "value": "test.mkavs.com" }
+      ],
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/(.*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.mkavs.com https://mkavs-3d-site-backend.onrender.com https://cdn.jsdelivr.net; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" }
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://www.youtube.com; connect-src 'self' https://api.mkavs.com https://mkavs-3d-site-backend.onrender.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" }
       ]
     },
     {
       "source": "/assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
+        { "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=86400" }
       ]
     },
     {
