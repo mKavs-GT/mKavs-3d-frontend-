@@ -3,6 +3,14 @@
   "cleanUrls": false,
   "trailingSlash": false,
   "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        { "type": "host", "value": "www.mkavs.com" }
+      ],
+      "destination": "https://mkavs.com/$1",
+      "permanent": true
+    },
     { "source": "/index.html", "destination": "/Home", "permanent": true },
     { "source": "/home", "destination": "/Home", "permanent": true },
     { "source": "/services", "destination": "/Services", "permanent": true },
@@ -31,6 +39,15 @@
   "headers": [
     {
       "source": "/(.*)",
+      "has": [
+        { "type": "host", "value": "test.mkavs.com" }
+      ],
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/(.*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
@@ -42,7 +59,7 @@
     {
       "source": "/assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
+        { "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=86400" }
       ]
     },
     {
