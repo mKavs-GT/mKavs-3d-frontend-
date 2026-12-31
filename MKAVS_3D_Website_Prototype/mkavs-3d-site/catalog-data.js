@@ -870,6 +870,8 @@ export const PROJECTS = [
     tags: ['Scuba & Freediving', 'Educational Carousels', 'Instagram Growth'],
     year: '2026',
     liveUrl: 'https://www.instagram.com/thedivevillage/',
+    logo: './assets/images/projects/the-dive-village-logo.png',
+    logoHideIndices: [0, 1],
     image: './assets/images/projects/the-dive-village-smm-1.jpg',
     images: [
       './assets/images/projects/the-dive-village-smm-1.jpg',

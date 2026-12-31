@@ -1163,12 +1163,6 @@ function renderPortfolioDrawer() {
                     <div class="catalog-tags">
                       ${proj.tags.map((t) => `<span class="catalog-tag">${escapeHtml(t)}</span>`).join('')}
                     </div>
-                    <div class="catalog-card-actions">
-                      ${proj.liveUrl
-      ? `<a href="${escapeHtml(proj.liveUrl)}" target="_blank" rel="noopener noreferrer" class="catalog-link-btn" style="color:var(--red);">LIVE ↗</a>`
-      : `<span class="catalog-tag">${escapeHtml(proj.industry)}</span>`
-    }
-                    </div>
                   </div>
                 </article>
               `).join('')}
